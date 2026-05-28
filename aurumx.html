@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Your trusted financial services provider." />
+<meta property="og:title" content="AURUMX" />
+<meta property="og:description" content="Your trusted financial services provider." />
+<title>AURUMX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E4C97E;
+    --gold-dark: #9A7A2E;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #181818;
+    --dark3: #222222;
+    --border: rgba(201,168,76,0.18);
+    --text: #E8E8E0;
+    --muted: #888880;
+    --white: #F5F3EE;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4rem;
+    height: 72px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text);
+    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-actions { display: flex; gap: 0.8rem; align-items: center; }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 0.5rem 1.2rem; border-radius: 4px;
+    font-size: 0.85rem; cursor: pointer; font-family: inherit;
+    transition: border-color 0.2s, color 0.2s; text-decoration: none;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold {
+    background: var(--gold); color: var(--black);
+    border: none; padding: 0.5rem 1.4rem; border-radius: 4px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background 0.2s; text-decoration: none;
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 4rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(201,168,76,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; width: 100%; max-width: 1280px; margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+    color: var(--gold); font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.08em; padding: 0.4rem 1rem; border-radius: 20px;
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 700;
+    line-height: 1.1; margin-bottom: 1.4rem; color: var(--white);
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-desc {
+    color: var(--muted); font-size: 1rem; max-width: 480px;
+    line-height: 1.7; margin-bottom: 2.4rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--black);
+    padding: 0.85rem 2rem; border-radius: 4px; font-size: 0.92rem;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+    border: none; transition: background 0.2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 0.85rem 2rem; border-radius: 4px;
+    font-size: 0.92rem; font-weight: 500; cursor: pointer;
+    font-family: inherit; transition: border-color 0.2s, color 0.2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Dashboard Card */
+  .dashboard-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem;
+    position: relative;
+  }
+  .dashboard-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 12px 12px 0 0;
+  }
+  .dash-tag {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(34,197,94,0.1); color: #4ade80;
+    font-size: 0.78rem; font-weight: 600; padding: 0.3rem 0.7rem;
+    border-radius: 20px; margin-bottom: 1.2rem;
+  }
+  .dash-tag::before { content: '▲'; font-size: 0.6rem; }
+  .dash-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: 0.06em; }
+  .dash-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 700; color: var(--white); margin-bottom: 1.4rem;
+  }
+  .dash-chart {
+    height: 70px; display: flex; align-items: flex-end; gap: 4px; margin-bottom: 1.6rem;
+  }
+  .dash-bar {
+    flex: 1; background: var(--dark3); border-radius: 3px 3px 0 0;
+    transition: background 0.2s;
+  }
+  .dash-bar.active { background: linear-gradient(to top, var(--gold-dark), var(--gold)); }
+  .dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .dash-stat { background: var(--dark3); padding: 0.8rem 1rem; border-radius: 8px; }
+  .dash-stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .dash-stat-val { font-size: 1rem; font-weight: 600; color: var(--white); }
+
+  /* ─── STATS STRIP ─── */
+  .stats-strip {
+    background: var(--dark2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 2.4rem 4rem;
+  }
+  .stats-strip-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2rem; text-align: center;
+  }
+  .stat-item-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 700; color: var(--gold);
+  }
+  .stat-item-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 6rem 4rem; }
+  .section-inner { max-width: 1280px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 0.14em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 0.8rem; font-weight: 500;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 700;
+    color: var(--white); margin-bottom: 1rem;
+  }
+  .section-sub { color: var(--muted); max-width: 540px; font-size: 0.95rem; line-height: 1.7; }
+
+  /* ─── INVESTMENT OPPORTUNITIES ─── */
+  #opportunities { background: var(--dark); }
+  .opps-header { text-align: center; margin-bottom: 3.5rem; }
+  .opps-header .section-sub { margin: 0 auto; }
+  .opps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+  .opp-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.8rem;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .opp-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .opp-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(201,168,76,0.12); display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1.2rem;
+  }
+  .opp-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.3rem; color: var(--white); }
+  .opp-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; line-height: 1.6; }
+  .opp-meta { display: flex; flex-direction: column; gap: 0.5rem; }
+  .opp-meta-row { display: flex; justify-content: space-between; align-items: center; }
+  .opp-meta-label { font-size: 0.78rem; color: var(--muted); }
+  .opp-meta-val { font-size: 0.85rem; font-weight: 600; color: var(--gold); }
+  .risk-badge {
+    font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 500;
+  }
+  .risk-low { background: rgba(34,197,94,0.1); color: #4ade80; }
+  .risk-med { background: rgba(251,191,36,0.1); color: #fbbf24; }
+  .risk-high { background: rgba(239,68,68,0.1); color: #f87171; }
+
+  /* ─── PLANS ─── */
+  #plans { background: var(--black); }
+  .plans-header { text-align: center; margin-bottom: 3.5rem; }
+  .plans-header .section-sub { margin: 0 auto; }
+  .plans-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+  .plan-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.8rem 1.4rem;
+    display: flex; flex-direction: column; position: relative;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .plan-card:hover { border-color: rgba(201,168,76,0.5); transform: translateY(-4px); }
+  .plan-card.popular {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, rgba(201,168,76,0.06) 0%, var(--dark2) 60%);
+  }
+  .popular-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--black);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+    padding: 0.25rem 0.9rem; border-radius: 20px; white-space: nowrap;
+  }
+  .plan-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 1.2rem;
+  }
+  .plan-range-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.3rem; }
+  .plan-range { font-size: 0.92rem; font-weight: 600; color: var(--text); margin-bottom: 1.2rem; }
+  .plan-profit-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .plan-profit {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 700; color: var(--gold);
+  }
+  .plan-period { font-size: 0.75rem; color: var(--muted); margin-bottom: 1.6rem; }
+  .plan-features { list-style: none; flex: 1; margin-bottom: 1.6rem; }
+  .plan-features li {
+    font-size: 0.83rem; color: var(--muted); padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .plan-features li::before { content: '✓'; color: var(--gold); font-size: 0.75rem; }
+  .plan-btn {
+    display: block; text-align: center; text-decoration: none;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 0.7rem; border-radius: 4px;
+    font-size: 0.85rem; font-weight: 500; font-family: inherit;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .plan-card.popular .plan-btn {
+    background: var(--gold); border-color: var(--gold); color: var(--black); font-weight: 600;
+  }
+  .plan-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .plan-card.popular .plan-btn:hover { background: var(--gold-light); color: var(--black); }
+
+  /* ─── HOW IT WORKS ─── */
+  #how { background: var(--dark); }
+  .how-header { text-align: center; margin-bottom: 3.5rem; }
+  .how-header .section-sub { margin: 0 auto; }
+  .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .how-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2rem 1.6rem; text-align: center;
+    position: relative;
+  }
+  .how-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; font-weight: 700;
+    color: rgba(201,168,76,0.12); position: absolute;
+    top: 1rem; right: 1.2rem; line-height: 1;
+  }
+  .how-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(201,168,76,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin: 0 auto 1.2rem;
+  }
+  .how-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.6rem; color: var(--white); }
+  .how-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── WHY US ─── */
+  #why { background: var(--black); }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 3rem; }
+  .why-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2rem;
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    transition: border-color 0.25s;
+  }
+  .why-card:hover { border-color: rgba(201,168,76,0.4); }
+  .why-icon-wrap {
+    width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(201,168,76,0.1); display: flex; align-items: center;
+    justify-content: center; font-size: 1.3rem;
+  }
+  .why-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.4rem; color: var(--white); }
+  .why-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── LEARNING ─── */
+  #learning { background: var(--dark); }
+  .learning-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-top: 3rem; }
+  .learn-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 2rem;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .learn-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .learn-cat {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  .learn-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 0.5rem; color: var(--white); }
+  .learn-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.4rem; }
+  .learn-list { list-style: none; }
+  .learn-list li {
+    font-size: 0.83rem; color: var(--muted); padding: 0.3rem 0;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .learn-list li::before { content: '→'; color: var(--gold); font-size: 0.75rem; }
+  .learn-link {
+    display: inline-block; margin-top: 2.5rem;
+    text-decoration: none; color: var(--gold);
+    font-size: 0.88rem; font-weight: 500;
+    border-bottom: 1px solid var(--border); padding-bottom: 0.2rem;
+    transition: border-color 0.2s;
+  }
+  .learn-link:hover { border-color: var(--gold); }
+
+  /* ─── FAQ ─── */
+  #faq { background: var(--black); }
+  .faq-inner { max-width: 720px; margin: 3rem auto 0; }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%; background: none; border: none; text-align: left;
+    padding: 1.4rem 0; font-family: inherit; font-size: 0.95rem;
+    font-weight: 500; color: var(--text); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .faq-q:hover { color: var(--gold); }
+  .faq-arrow { color: var(--gold); font-size: 1.1rem; transition: transform 0.3s; flex-shrink: 0; }
+  .faq-a {
+    max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.3s;
+    font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-bottom: 1.2rem; }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    background: var(--dark2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 6rem 4rem; text-align: center;
+  }
+  .cta-section h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--white); margin-bottom: 1rem;
+  }
+  .cta-section p { color: var(--muted); max-width: 520px; margin: 0 auto 2.4rem; line-height: 1.7; }
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark); border-top: 1px solid var(--border);
+    padding: 4rem 4rem 2rem;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem;
+    max-width: 1280px; margin: 0 auto 3rem;
+  }
+  .footer-brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 700; color: var(--gold); margin-bottom: 0.8rem;
+  }
+  .footer-tagline { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; max-width: 300px; }
+  .footer-badges { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .footer-badge {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+    padding: 0.25rem 0.7rem; border-radius: 3px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .footer-col-title {
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 1.2rem;
+  }
+  .footer-col-links { list-style: none; }
+  .footer-col-links li { margin-bottom: 0.7rem; }
+  .footer-col-links a { text-decoration: none; color: var(--muted); font-size: 0.85rem; transition: color 0.2s; }
+  .footer-col-links a:hover { color: var(--gold); }
+  .footer-social { display: flex; gap: 0.8rem; margin-top: 1.2rem; }
+  .soc-btn {
+    width: 36px; height: 36px; border-radius: 6px;
+    background: var(--dark3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; text-decoration: none; transition: border-color 0.2s;
+  }
+  .soc-btn:hover { border-color: var(--gold); }
+  .footer-bottom {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border); padding-top: 1.8rem;
+    font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-bottom a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-bottom a:hover { color: var(--gold); }
+  .footer-bottom-links { display: flex; gap: 1.4rem; }
+
+  /* ─── MOBILE NAV ─── */
+  .mobile-menu-btn {
+    display: none; background: none; border: 1px solid var(--border);
+    color: var(--text); padding: 0.4rem 0.7rem; border-radius: 4px;
+    font-size: 1.1rem; cursor: pointer;
+  }
+  .mobile-nav {
+    display: none;
+    position: fixed; top: 72px; left: 0; right: 0; z-index: 99;
+    background: rgba(10,10,10,0.97); border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    flex-direction: column; gap: 1.2rem;
+  }
+  .mobile-nav a { color: var(--text); text-decoration: none; font-size: 1rem; }
+  .mobile-nav.open { display: flex; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1100px) {
+    .plans-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 900px) {
+    nav { padding: 0 2rem; }
+    .nav-links, .nav-actions { display: none; }
+    .mobile-menu-btn { display: block; }
+    section, .hero, .stats-strip, .cta-section, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero { padding-top: 100px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .dashboard-card { display: none; }
+    .stats-strip-inner { grid-template-columns: repeat(3, 1fr); }
+    .opps-grid { grid-template-columns: 1fr 1fr; }
+    .plans-grid { grid-template-columns: 1fr 1fr; }
+    .how-grid { grid-template-columns: 1fr 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .learning-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  }
+  @media (max-width: 600px) {
+    .stats-strip-inner { grid-template-columns: 1fr 1fr; }
+    .opps-grid { grid-template-columns: 1fr; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .how-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+  }
+
+  /* Animate on scroll */
+  .fade-up {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/aurumx.html" class="nav-logo">AURUMX</a>
+  <ul class="nav-links">
+    <li><a href="/aurumx.html">Home</a></li>
+    <li><a href="#opportunities">About</a></li>
+    <li><a href="#plans">Pricing</a></li>
+    <li><a href="#learning">Learning</a></li>
+    <li><a href="/aurumx-contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/aurumx-dashboard.html" class="btn-gold">Dashboard</a>
+  </div>
+  <button class="mobile-menu-btn" onclick="toggleMobileNav()">☰</button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="./aurumx.html">Home</a>
+  <a href="#opportunities">About</a>
+  <a href="#plans">Pricing</a>
+  <a href="#learning">Learning</a>
+  <a href="./aurumx-contact.html">Contact</a>
+  <a href="aurumx-dashboard.html" class="btn-gold" style="width:fit-content">Dashboard</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge">Trusted by 10,000+ Investors Worldwide</div>
+      <h1>Your Money,<br><span>Our Expertise</span></h1>
+      <p class="hero-desc">Professional investment management that delivers consistent returns. We trade with your capital using proven strategies across multiple markets while you enjoy the profits.</p>
+      <div class="hero-btns">
+        <a href="/aurumx-plans.html" class="btn-primary">Start Investing Today</a>
+        <a href="/aurumx-plans.html" class="btn-outline">View Our Track Record</a>
+      </div>
+    </div>
+    <div>
+      <div class="dashboard-card">
+        <div class="dash-tag">+24.7% This Year</div>
+        <div class="dash-title">PORTFOLIO VALUE</div>
+        <div class="dash-value">$2,400,000</div>
+        <div class="dash-chart">
+          <div class="dash-bar" style="height:30%"></div>
+          <div class="dash-bar" style="height:45%"></div>
+          <div class="dash-bar active" style="height:38%"></div>
+          <div class="dash-bar" style="height:55%"></div>
+          <div class="dash-bar active" style="height:48%"></div>
+          <div class="dash-bar" style="height:62%"></div>
+          <div class="dash-bar active" style="height:70%"></div>
+          <div class="dash-bar" style="height:58%"></div>
+          <div class="dash-bar active" style="height:80%"></div>
+          <div class="dash-bar" style="height:75%"></div>
+          <div class="dash-bar active" style="height:90%"></div>
+          <div class="dash-bar active" style="height:100%"></div>
+        </div>
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <div class="dash-stat-label">Avg Annual Return</div>
+            <div class="dash-stat-val">24.7%</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Assets Under Mgmt</div>
+            <div class="dash-stat-val">$50M+</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Track Record</div>
+            <div class="dash-stat-val">5 Years</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Active Investors</div>
+            <div class="dash-stat-val">10,000+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-strip-inner">
+    <div class="stat-item fade-up"><div class="stat-item-val">+24.7%</div><div class="stat-item-label">This Year</div></div>
+    <div class="stat-item fade-up"><div class="stat-item-val">$2.4M</div><div class="stat-item-label">Portfolio Value</div></div>
+    <div class="stat-item fade-up"><div class="stat-item-val">24.7%</div><div class="stat-item-label">Average Annual Return</div></div>
+    <div class="stat-item fade-up"><div class="stat-item-val">$50M+</div><div class="stat-item-label">Assets Under Management</div></div>
+    <div class="stat-item fade-up"><div class="stat-item-val">5 Years</div><div class="stat-item-label">Proven Track Record</div></div>
+  </div>
+</div>
+
+<!-- INVESTMENT OPPORTUNITIES -->
+<section id="opportunities">
+  <div class="section-inner">
+    <div class="opps-header fade-up">
+      <div class="section-label">Asset Classes</div>
+      <h2 class="section-title">Investment Opportunities</h2>
+      <p class="section-sub">Diversify your portfolio across multiple asset classes with our professional investment strategies</p>
+    </div>
+    <div class="opps-grid">
+      <div class="opp-card fade-up">
+        <div class="opp-icon">₿</div>
+        <div class="opp-name">Cryptocurrency</div>
+        <div class="opp-desc">Bitcoin, Ethereum, and top altcoins with professional risk management</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">35–45%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-high">High</span></div>
+        </div>
+      </div>
+      <div class="opp-card fade-up">
+        <div class="opp-icon">📊</div>
+        <div class="opp-name">ETFs &amp; Index Funds</div>
+        <div class="opp-desc">Diversified exchange-traded funds across global markets</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">12–18%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-low">Low</span></div>
+        </div>
+      </div>
+      <div class="opp-card fade-up">
+        <div class="opp-icon">🥇</div>
+        <div class="opp-name">Precious Metals</div>
+        <div class="opp-desc">Gold, silver, platinum investments for portfolio stability</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">8–15%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-low">Low</span></div>
+        </div>
+      </div>
+      <div class="opp-card fade-up">
+        <div class="opp-icon">🛢️</div>
+        <div class="opp-name">Commodities</div>
+        <div class="opp-desc">Oil, agricultural products, and raw materials trading</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">15–25%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-med">Medium</span></div>
+        </div>
+      </div>
+      <div class="opp-card fade-up">
+        <div class="opp-icon">🏢</div>
+        <div class="opp-name">Real Estate</div>
+        <div class="opp-desc">REITs and property investments for steady income</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">10–20%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-med">Medium</span></div>
+        </div>
+      </div>
+      <div class="opp-card fade-up">
+        <div class="opp-icon">💱</div>
+        <div class="opp-name">Forex Trading</div>
+        <div class="opp-desc">Major currency pairs with algorithmic trading strategies</div>
+        <div class="opp-meta">
+          <div class="opp-meta-row"><span class="opp-meta-label">Expected Returns</span><span class="opp-meta-val">20–30%</span></div>
+          <div class="opp-meta-row"><span class="opp-meta-label">Risk Level</span><span class="risk-badge risk-high">High</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTMENT PLANS -->
+<section id="plans">
+  <div class="section-inner">
+    <div class="plans-header fade-up">
+      <div class="section-label">Plans</div>
+      <h2 class="section-title">Investment Plans</h2>
+      <p class="section-sub">Choose the perfect investment plan that matches your financial goals and risk tolerance</p>
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card fade-up">
+        <div class="plan-name">Starter</div>
+        <div class="plan-range-label">Investment Range</div>
+        <div class="plan-range">$500 – $2,500</div>
+        <div class="plan-profit-label">Expected Profit</div>
+        <div class="plan-profit">8–12%</div>
+        <div class="plan-period">per 3 months</div>
+        <ul class="plan-features">
+          <li>Basic portfolio</li>
+          <li>Monthly reports</li>
+          <li>Email support</li>
+        </ul>
+        <a href="/aurumx-plans.html" class="plan-btn">Choose Starter</a>
+      </div>
+      <div class="plan-card popular fade-up">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-range-label">Investment Range</div>
+        <div class="plan-range">$2,500 – $10,000</div>
+        <div class="plan-profit-label">Expected Profit</div>
+        <div class="plan-profit">12–18%</div>
+        <div class="plan-period">per 6 months</div>
+        <ul class="plan-features">
+          <li>Diversified portfolio</li>
+          <li>Bi-weekly reports</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="/aurumx-plans.html" class="plan-btn">Choose Growth</a>
+      </div>
+      <div class="plan-card fade-up">
+        <div class="plan-name">Premium</div>
+        <div class="plan-range-label">Investment Range</div>
+        <div class="plan-range">$10,000 – $50,000</div>
+        <div class="plan-profit-label">Expected Profit</div>
+        <div class="plan-profit">18–25%</div>
+        <div class="plan-period">per 12 months</div>
+        <ul class="plan-features">
+          <li>Advanced strategies</li>
+          <li>Weekly reports</li>
+          <li>Dedicated advisor</li>
+        </ul>
+        <a href="/aurumx-plans.html" class="plan-btn">Choose Premium</a>
+      </div>
+      <div class="plan-card fade-up">
+        <div class="plan-name">Elite</div>
+        <div class="plan-range-label">Investment Range</div>
+        <div class="plan-range">$50,000 – $200,000</div>
+        <div class="plan-profit-label">Expected Profit</div>
+        <div class="plan-profit">25–35%</div>
+        <div class="plan-period">per 18 months</div>
+        <ul class="plan-features">
+          <li>Exclusive opportunities</li>
+          <li>Daily insights</li>
+          <li>Personal manager</li>
+        </ul>
+        <a href="/aurumx-plans.html" class="plan-btn">Choose Elite</a>
+      </div>
+      <div class="plan-card fade-up">
+        <div class="plan-name">Platinum</div>
+        <div class="plan-range-label">Investment Range</div>
+        <div class="plan-range">$200,000 – $1,000,000</div>
+        <div class="plan-profit-label">Expected Profit</div>
+        <div class="plan-profit">35–45%</div>
+        <div class="plan-period">per 24 months</div>
+        <ul class="plan-features">
+          <li>VIP treatment</li>
+          <li>Real-time alerts</li>
+          <li>Custom strategies</li>
+        </ul>
+        <a href="/aurumx-plans.html" class="plan-btn">Choose Platinum</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="how-header fade-up">
+      <div class="section-label">Process</div>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Get started in just 4 simple steps and watch your money grow</p>
+    </div>
+    <div class="how-grid">
+      <div class="how-card fade-up">
+        <div class="how-num">01</div>
+        <div class="how-icon">👤</div>
+        <div class="how-title">Create Account</div>
+        <div class="how-desc">Sign up in minutes with our secure verification process</div>
+      </div>
+      <div class="how-card fade-up">
+        <div class="how-num">02</div>
+        <div class="how-icon">💳</div>
+        <div class="how-title">Deposit Funds</div>
+        <div class="how-desc">Transfer your investment capital through secure banking</div>
+      </div>
+      <div class="how-card fade-up">
+        <div class="how-num">03</div>
+        <div class="how-icon">📈</div>
+        <div class="how-title">We Trade</div>
+        <div class="how-desc">Our experts execute trades using proven strategies</div>
+      </div>
+      <div class="how-card fade-up">
+        <div class="how-num">04</div>
+        <div class="how-icon">💰</div>
+        <div class="how-title">Earn Profits</div>
+        <div class="how-desc">Watch your money grow and withdraw anytime</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-label">Why AURUMX</div>
+      <h2 class="section-title">Why Invest With Us?</h2>
+      <p class="section-sub">We combine cutting-edge technology with expert trading strategies to maximize your investment returns</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-up">
+        <div class="why-icon-wrap">🔒</div>
+        <div>
+          <div class="why-title">Bank-Level Security</div>
+          <div class="why-desc">Your funds are protected by military-grade encryption and regulatory compliance</div>
+        </div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon-wrap">🎯</div>
+        <div>
+          <div class="why-title">Expert Team</div>
+          <div class="why-desc">Professional traders with 15+ years of market experience</div>
+        </div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon-wrap">⚡</div>
+        <div>
+          <div class="why-title">24/7 Trading</div>
+          <div class="why-desc">Round-the-clock market monitoring and automated trading systems</div>
+        </div>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon-wrap">✅</div>
+        <div>
+          <div class="why-title">Proven Results</div>
+          <div class="why-desc">Consistent returns with transparent performance tracking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNING -->
+<section id="learning">
+  <div class="section-inner">
+    <div class="fade-up">
+      <div class="section-label">Education</div>
+      <h2 class="section-title">Boost Your Financial Literacy</h2>
+      <p class="section-sub">Access our comprehensive learning resources and become a smarter investor</p>
+    </div>
+    <div class="learning-grid">
+      <div class="learn-card fade-up">
+        <div class="learn-cat">Investment Basics</div>
+        <div class="learn-title">Investment Basics</div>
+        <div class="learn-desc">Learn the fundamentals of investing, risk management, and portfolio diversification</div>
+        <ul class="learn-list">
+          <li>Risk vs Return</li>
+          <li>Asset Classes</li>
+          <li>Diversification</li>
+        </ul>
+      </div>
+      <div class="learn-card fade-up">
+        <div class="learn-cat">Analysis</div>
+        <div class="learn-title">Market Analysis</div>
+        <div class="learn-desc">Understand technical and fundamental analysis to make informed investment decisions</div>
+        <ul class="learn-list">
+          <li>Chart Patterns</li>
+          <li>Economic Indicators</li>
+          <li>Market Trends</li>
+        </ul>
+      </div>
+      <div class="learn-card fade-up">
+        <div class="learn-cat">Advanced</div>
+        <div class="learn-title">Advanced Strategies</div>
+        <div class="learn-desc">Master sophisticated trading techniques and investment strategies used by professionals</div>
+        <ul class="learn-list">
+          <li>Options Trading</li>
+          <li>Hedge Strategies</li>
+          <li>Tax Optimization</li>
+        </ul>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2.5rem">
+      <a href="#learning" class="btn-primary">Access Learning Center</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-inner">
+    <div class="fade-up" style="text-align:center;margin-bottom:1rem">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <p class="section-sub" style="margin:0 auto">Get answers to common questions about our investment platform</p>
+    </div>
+    <div class="faq-inner">
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How much can I expect to earn?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Returns vary by plan, ranging from 8–12% per quarter on our Starter plan to 35–45% over 24 months on our Platinum plan. Past performance is indicative but not guaranteed.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What's the minimum investment amount?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">The minimum investment is $500 on our Starter plan. This allows new investors to experience our managed services with relatively low capital at risk.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          How do I withdraw my profits?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">Withdrawals are processed via bank transfer, crypto wallet, or your preferred payment method. Requests are typically processed within 1–3 business days.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Is my money safe?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">We employ bank-level encryption, segregated client accounts, and strict regulatory compliance to protect your funds at all times.</div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          What fees do you charge?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">We charge a performance fee only on profits generated — no hidden charges, no monthly fees. Full fee transparency with no hidden costs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to Grow Your Wealth?</h2>
+  <p>Join thousands of investors who trust AURUMX to manage their capital and deliver consistent returns.</p>
+  <div class="cta-btns">
+    <a href="/aurumx-dashboard.html" class="btn-primary">Get Started Now</a>
+    <a href="/aurumx-contact.html" class="btn-outline">Contact Us</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">AURUMX</div>
+      <p class="footer-tagline">Professional investment management that puts your financial growth first. Regulated, secure, and transparent.</p>
+      <div class="footer-badges">
+        <span class="footer-badge">SEC Registered</span>
+        <span class="footer-badge">SIPC Protected</span>
+      </div>
+      <div class="footer-social">
+        <a href="/aurumx-contact.html" class="soc-btn">📱</a>
+        <a href="/aurumx-contact.html" class="soc-btn">✈️</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-col-links">
+        <li><a href="aurumx.html#opportunities">Portfolio Management</a></li>
+        <li><a href="aurumx.html#learning">Trading Strategies</a></li>
+        <li><a href="/aurumx-contact.html">Risk Assessment</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-col-links">
+        <li><a href="aurumx.html#opportunities">About Us</a></li>
+        <li><a href="/aurumx-contact.html">Contact</a></li>
+        <li><a href="#learning">Learning</a></li>
+        <li><a href="/aurumx-terms.html">Legal</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 AURUMX. All rights reserved. Investment involves risk.</span>
+    <div class="footer-bottom-links">
+      <a href="/aurumx-privacy.html">Privacy Policy</a>
+      <a href="/aurumx-terms.html">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav
+  function toggleMobileNav() {
+    document.getElementById('mobileNav').classList.toggle('open');
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Fade-up on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

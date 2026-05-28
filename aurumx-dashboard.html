@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AURUMX — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E4C97E;
+    --gold-dark: #9A7A2E;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #181818;
+    --dark3: #222222;
+    --dark4: #2a2a2a;
+    --border: rgba(201,168,76,0.15);
+    --border2: rgba(255,255,255,0.06);
+    --text: #E8E8E0;
+    --muted: #888880;
+    --white: #F5F3EE;
+    --green: #4ade80;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--dark);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-header {
+    padding: 1.6rem 1.4rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+  .sidebar-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.2rem; cursor: pointer; padding: 0.2rem;
+    transition: color 0.2s;
+  }
+  .sidebar-close:hover { color: var(--text); }
+
+  .sidebar-user {
+    padding: 1.2rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.9rem;
+  }
+  .user-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem; color: var(--black); flex-shrink: 0;
+  }
+  .user-name { font-size: 0.88rem; font-weight: 600; color: var(--white); }
+  .user-plan {
+    font-size: 0.72rem; color: var(--gold);
+    background: rgba(201,168,76,0.1); padding: 0.15rem 0.5rem;
+    border-radius: 20px; margin-top: 0.2rem; display: inline-block;
+  }
+
+  .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+  .nav-section-label {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 0.8rem 1.4rem 0.4rem;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.75rem 1.4rem; cursor: pointer;
+    font-size: 0.88rem; color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(201,168,76,0.05); color: var(--text); }
+  .nav-item.active {
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    border-left-color: var(--gold);
+  }
+  .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--gold); color: var(--black);
+    font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.45rem;
+    border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 1rem 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .logout-btn {
+    display: flex; align-items: center; gap: 0.7rem;
+    font-size: 0.85rem; color: var(--muted); cursor: pointer;
+    background: none; border: none; font-family: inherit;
+    transition: color 0.2s; padding: 0.5rem 0;
+  }
+  .logout-btn:hover { color: var(--red); }
+
+  /* ── OVERLAY ── */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 199;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+  }
+  .overlay.show { display: block; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.92); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.2rem; height: 60px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 1rem; }
+  .menu-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text); padding: 0.4rem 0.6rem; border-radius: 6px;
+    font-size: 1rem; cursor: pointer; transition: border-color 0.2s;
+  }
+  .menu-btn:hover { border-color: var(--gold); }
+  .topbar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--gold);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 0.8rem; }
+  .notif-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); width: 36px; height: 36px;
+    border-radius: 8px; font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; transition: border-color 0.2s;
+  }
+  .notif-btn:hover { border-color: var(--gold); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--gold); border: 1px solid var(--black);
+  }
+  .topbar-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.82rem; color: var(--black); cursor: pointer;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main { padding: 1.4rem 1.2rem 5rem; max-width: 700px; margin: 0 auto; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 1.6rem; }
+  .page-greeting { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--white);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 12px; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .card-body { padding: 1.4rem; }
+
+  /* ── PORTFOLIO CARD ── */
+  .portfolio-card {
+    background: linear-gradient(135deg, #1a1500 0%, var(--dark2) 60%);
+    border-color: rgba(201,168,76,0.3);
+    margin-bottom: 1.2rem;
+  }
+  .portfolio-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .portfolio-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.6rem; font-weight: 700; color: var(--white); line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .portfolio-change {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: rgba(74,222,128,0.1); color: var(--green);
+    font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+  }
+  .mini-chart {
+    display: flex; align-items: flex-end; gap: 3px; margin-top: 1.2rem; height: 50px;
+  }
+  .mini-bar {
+    flex: 1; border-radius: 2px 2px 0 0;
+    background: rgba(201,168,76,0.15);
+    transition: background 0.2s;
+  }
+  .mini-bar.up { background: linear-gradient(to top, var(--gold-dark), var(--gold)); }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.2rem; }
+  .stat-card { padding: 1.1rem 1.2rem; }
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+  .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--white); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+  /* ── SECTION TITLE ── */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .section-head-title { font-size: 0.95rem; font-weight: 600; color: var(--white); }
+  .section-head-link {
+    font-size: 0.78rem; color: var(--gold); cursor: pointer; text-decoration: none;
+  }
+  .section-head-link:hover { text-decoration: underline; }
+
+  /* ── ACTIVE PLANS ── */
+  .plans-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.4rem; }
+  .plan-item {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.1rem 1.2rem;
+  }
+  .plan-item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+  .plan-item-name { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+  .plan-item-badge {
+    font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.6rem;
+    border-radius: 20px; letter-spacing: 0.04em;
+  }
+  .badge-active { background: rgba(74,222,128,0.1); color: var(--green); }
+  .badge-pending { background: rgba(251,191,36,0.1); color: var(--yellow); }
+  .badge-completed { background: rgba(201,168,76,0.1); color: var(--gold); }
+  .plan-item-meta { display: flex; gap: 1.5rem; margin-bottom: 0.8rem; }
+  .plan-meta-item { }
+  .plan-meta-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 0.1rem; }
+  .plan-meta-val { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .progress-bar-wrap { background: var(--dark3); border-radius: 20px; height: 5px; }
+  .progress-bar-fill {
+    height: 100%; border-radius: 20px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    transition: width 0.8s ease;
+  }
+  .progress-label { display: flex; justify-content: space-between; margin-top: 0.35rem; }
+  .progress-label span { font-size: 0.68rem; color: var(--muted); }
+
+  /* ── ACTION BUTTONS ── */
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.4rem; }
+  .action-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.4rem; padding: 1.1rem 0.8rem;
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; font-family: inherit;
+    transition: border-color 0.2s, background 0.2s; text-decoration: none;
+  }
+  .action-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .action-btn.primary { background: var(--gold); border-color: var(--gold); }
+  .action-btn.primary:hover { background: var(--gold-light); }
+  .action-icon { font-size: 1.3rem; }
+  .action-label { font-size: 0.8rem; font-weight: 500; color: var(--text); }
+  .action-btn.primary .action-label { color: var(--black); font-weight: 600; }
+
+  /* ── TRANSACTION LIST ── */
+  .tx-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 1.4rem; }
+  .tx-item {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.95rem 1.2rem;
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 0; border-bottom: none;
+  }
+  .tx-item:first-child { border-radius: 10px 10px 0 0; }
+  .tx-item:last-child { border-radius: 0 0 10px 10px; border-bottom: 1px solid var(--border); }
+  .tx-item:only-child { border-radius: 10px; border-bottom: 1px solid var(--border); }
+  .tx-icon {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  }
+  .tx-icon.dep { background: rgba(74,222,128,0.1); }
+  .tx-icon.wit { background: rgba(248,113,113,0.1); }
+  .tx-icon.prof { background: rgba(201,168,76,0.1); }
+  .tx-info { flex: 1; min-width: 0; }
+  .tx-name { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+  .tx-date { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+  .tx-amount { font-size: 0.88rem; font-weight: 600; }
+  .tx-amount.pos { color: var(--green); }
+  .tx-amount.neg { color: var(--red); }
+  .tx-status { font-size: 0.68rem; margin-top: 0.15rem; text-align: right; }
+  .tx-status.completed { color: var(--green); }
+  .tx-status.pending { color: var(--yellow); }
+
+  /* ── REFERRAL ── */
+  .referral-card { margin-bottom: 1.4rem; }
+  .referral-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+  .referral-icon {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    background: rgba(201,168,76,0.1); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+  }
+  .referral-title { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.2rem; }
+  .referral-sub { font-size: 0.78rem; color: var(--muted); }
+  .referral-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.7rem; margin-bottom: 1.2rem; }
+  .ref-stat {
+    background: var(--dark3); border-radius: 8px; padding: 0.8rem 0.7rem; text-align: center;
+  }
+  .ref-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+  .ref-stat-label { font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+  .referral-link-wrap {
+    background: var(--dark3); border: 1px solid var(--border);
+    border-radius: 8px; display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .referral-link {
+    flex: 1; padding: 0.75rem 0.9rem; font-size: 0.78rem; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .copy-btn {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 0.75rem 1rem; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; flex-shrink: 0; transition: background 0.2s;
+  }
+  .copy-btn:hover { background: var(--gold-light); }
+
+  /* ── DEPOSIT / WITHDRAW MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+    align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0; width: 100%; max-width: 700px;
+    padding: 0 0 2rem; position: relative;
+    animation: slideUp 0.3s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle {
+    width: 36px; height: 4px; border-radius: 2px; background: var(--dark4);
+    margin: 0.8rem auto 0;
+  }
+  .sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 1.4rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sheet-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 700; color: var(--white);
+  }
+  .sheet-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.1rem; cursor: pointer;
+  }
+  .sheet-body { padding: 1.4rem; }
+  .amount-input-wrap {
+    background: var(--dark3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .amount-symbol { font-size: 1.3rem; color: var(--gold); font-weight: 700; }
+  .amount-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 1.8rem; font-weight: 700; color: var(--white);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .amount-input::placeholder { color: var(--dark4); }
+  .quick-amounts { display: flex; gap: 0.6rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+  .quick-amt {
+    background: var(--dark3); border: 1px solid var(--border2);
+    color: var(--muted); padding: 0.4rem 0.9rem; border-radius: 20px;
+    font-size: 0.8rem; cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .quick-amt:hover, .quick-amt.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+  .method-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.7rem; letter-spacing: 0.04em; }
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.4rem; }
+  .method-item {
+    background: var(--dark3); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 0.8rem 1rem; cursor: pointer;
+    display: flex; align-items: center; gap: 0.6rem; transition: all 0.2s;
+  }
+  .method-item:hover, .method-item.active { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .method-icon { font-size: 1.1rem; }
+  .method-name { font-size: 0.82rem; font-weight: 500; color: var(--text); }
+  .btn-sheet {
+    width: 100%; background: var(--gold); color: var(--black);
+    border: none; padding: 0.9rem; border-radius: 8px;
+    font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-sheet:hover { background: var(--gold-light); }
+
+  /* ── BOTTOM NAV (mobile) ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(17,17,17,0.97); border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0.5rem 0 env(safe-area-inset-bottom);
+  }
+  .bn-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 0.25rem; padding: 0.4rem 0; cursor: pointer;
+    background: none; border: none; font-family: inherit;
+    transition: color 0.2s;
+  }
+  .bn-icon { font-size: 1.15rem; }
+  .bn-label { font-size: 0.62rem; color: var(--muted); }
+  .bn-item.active .bn-label { color: var(--gold); }
+  .bn-item.active .bn-icon { filter: drop-shadow(0 0 4px var(--gold)); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 5rem; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--dark2); border: 1px solid var(--border);
+    padding: 0.7rem 1.4rem; border-radius: 8px;
+    font-size: 0.82rem; color: var(--text);
+    opacity: 0; transition: opacity 0.3s, transform 0.3s;
+    z-index: 999; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(74,222,128,0.3); color: var(--green); }
+
+  /* ── PAGE SECTIONS (for bottom nav switching) ── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  @media (min-width: 700px) {
+    .main { padding: 2rem 2rem 4rem; }
+    .action-grid { grid-template-columns: repeat(4, 1fr); }
+    .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="sidebar-logo">AURUMX</span>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">JD</div>
+    <div>
+      <div class="user-name">John Doe</div>
+      <div class="user-plan">Growth Plan</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" onclick="showPage('overview'); closeSidebar()">
+      <span class="nav-icon">📊</span> Overview
+    </a>
+    <a class="nav-item" onclick="showPage('plans'); closeSidebar()">
+      <span class="nav-icon">💼</span> My Plans
+      <span class="nav-badge">2</span>
+    </a>
+    <a class="nav-item" onclick="showPage('history'); closeSidebar()">
+      <span class="nav-icon">📋</span> Transactions
+    </a>
+    <a class="nav-item" onclick="showPage('referral'); closeSidebar()">
+      <span class="nav-icon">🎁</span> Referral
+    </a>
+    <div class="nav-section-label">Account</div>
+    <a class="nav-item" onclick="closeSidebar()">
+      <span class="nav-icon">👤</span> Profile
+    </a>
+    <a class="nav-item" onclick="closeSidebar()">
+      <span class="nav-icon">🔒</span> Security
+    </a>
+    <a class="nav-item" onclick="closeSidebar()">
+      <span class="nav-icon">🔔</span> Notifications
+    </a>
+    <a class="nav-item" onclick="closeSidebar()">
+      <span class="nav-icon">❓</span> Support
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="exitDashboard()">
+      <span>🚪</span> Exit Dashboard
+    </button>
+  </div>
+</aside>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" onclick="openSidebar()">☰</button>
+    <span class="topbar-logo">AURUMX</span>
+  </div>
+  <div class="topbar-right">
+    <button class="notif-btn">
+      🔔
+      <span class="notif-dot"></span>
+    </button>
+    <div class="topbar-avatar">JD</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ═══ OVERVIEW PAGE ═══ -->
+  <div class="page-section active" id="page-overview">
+    <div class="page-header">
+      <div class="page-greeting">Good morning,</div>
+      <div class="page-title">John Doe 👋</div>
+    </div>
+
+    <!-- Portfolio Card -->
+    <div class="card portfolio-card">
+      <div class="card-body">
+        <div class="portfolio-label">TOTAL PORTFOLIO VALUE</div>
+        <div class="portfolio-value" id="portfolio-value">$0.00</div>
+        <span class="portfolio-change" id="portfolio-change" style="background:rgba(136,136,128,0.1);color:var(--muted)">— No deposits yet</span>
+        <div class="mini-chart" id="mini-chart">
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+          <div class="mini-bar" style="height:10%"></div>
+        </div>
+        <!-- Empty state message -->
+        <div id="portfolio-empty" style="margin-top:0.8rem;padding:0.8rem;background:rgba(201,168,76,0.05);border:1px dashed var(--border);border-radius:8px;text-align:center">
+          <div style="font-size:0.8rem;color:var(--muted)">Make your first deposit to start investing</div>
+          <button onclick="openModal('deposit')" style="margin-top:0.6rem;background:var(--gold);color:var(--black);border:none;padding:0.45rem 1.2rem;border-radius:20px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:inherit">Deposit Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Grid -->
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-label">TOTAL PROFIT</div>
+        <div class="stat-value green" id="stat-profit">$0.00</div>
+        <div class="stat-sub" id="stat-profit-sub">No active plans yet</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">INVESTED</div>
+        <div class="stat-value gold" id="stat-invested">$0.00</div>
+        <div class="stat-sub" id="stat-invested-sub">0 active plans</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">WITHDRAWABLE</div>
+        <div class="stat-value" id="stat-withdraw">$0.00</div>
+        <div class="stat-sub">Available now</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">REFERRAL BONUS</div>
+        <div class="stat-value gold" id="stat-referral">$0.00</div>
+        <div class="stat-sub" id="stat-referral-sub">0 referrals</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-head" style="margin-top:1.4rem">
+      <span class="section-head-title">Quick Actions</span>
+    </div>
+    <div class="action-grid">
+      <button class="action-btn primary" onclick="openModal('deposit')">
+        <span class="action-icon">⬇️</span>
+        <span class="action-label">Deposit</span>
+      </button>
+      <button class="action-btn" onclick="openModal('withdraw')">
+        <span class="action-icon">⬆️</span>
+        <span class="action-label">Withdraw</span>
+      </button>
+      <button class="action-btn" onclick="showPage('plans'); setBottomNav('plans')">
+        <span class="action-icon">💼</span>
+        <span class="action-label">My Plans</span>
+      </button>
+      <button class="action-btn" onclick="showPage('referral'); setBottomNav('referral')">
+        <span class="action-icon">🎁</span>
+        <span class="action-label">Referral</span>
+      </button>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="section-head">
+      <span class="section-head-title">Recent Transactions</span>
+      <a class="section-head-link" onclick="showPage('history'); setBottomNav('history')">See all</a>
+    </div>
+    <div id="recent-tx-list">
+      <div id="recent-tx-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.5rem">📭</div>
+        <div style="font-size:0.85rem;font-weight:500;color:var(--text);margin-bottom:0.3rem">No transactions yet</div>
+        <div style="font-size:0.78rem;color:var(--muted)">Your deposit history will appear here</div>
+      </div>
+    </div>
+
+    <!-- Active Plans Preview -->
+    <div class="section-head">
+      <span class="section-head-title">Active Plans</span>
+      <a class="section-head-link" onclick="showPage('plans'); setBottomNav('plans')">See all</a>
+    </div>
+    <div id="overview-plans-list">
+      <div id="overview-plans-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2rem;text-align:center;margin-bottom:1.4rem">
+        <div style="font-size:2rem;margin-bottom:0.5rem">💼</div>
+        <div style="font-size:0.85rem;font-weight:500;color:var(--text);margin-bottom:0.3rem">No active plans</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem">Deposit funds first, then choose an investment plan</div>
+        <button onclick="window.location='/aurumx.html#plans'" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1.4rem;border-radius:20px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit">View Plans</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PLANS PAGE ═══ -->
+  <div class="page-section" id="page-plans">
+    <div class="page-header">
+      <div class="page-greeting">Manage your</div>
+      <div class="page-title">Investment Plans</div>
+    </div>
+    <div id="plans-list">
+      <div id="plans-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2.5rem;text-align:center;margin-bottom:1.2rem">
+        <div style="font-size:2.5rem;margin-bottom:0.6rem">💼</div>
+        <div style="font-size:0.95rem;font-weight:600;color:var(--white);margin-bottom:0.4rem">No investment plans yet</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6">You need to make a deposit first before<br>activating an investment plan</div>
+        <button onclick="openModal('deposit')" style="background:var(--gold);color:var(--black);border:none;padding:0.6rem 1.6rem;border-radius:20px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit">Make a Deposit</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn-sheet" onclick="window.location='/aurumx.html#plans'" style="max-width:300px">+ Start New Plan</button>
+    </div>
+  </div>
+
+  <!-- ═══ HISTORY PAGE ═══ -->
+  <div class="page-section" id="page-history">
+    <div class="page-header">
+      <div class="page-greeting">All</div>
+      <div class="page-title">Transactions</div>
+    </div>
+    <div id="history-tx-list">
+      <div id="history-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2.5rem;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:0.6rem">📭</div>
+        <div style="font-size:0.95rem;font-weight:600;color:var(--white);margin-bottom:0.4rem">No transactions yet</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1.2rem">Your full deposit, withdrawal and profit<br>history will appear here</div>
+        <button onclick="openModal('deposit')" style="background:var(--gold);color:var(--black);border:none;padding:0.6rem 1.6rem;border-radius:20px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit">Make First Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REFERRAL PAGE ═══ -->
+  <div class="page-section" id="page-referral">
+    <div class="page-header">
+      <div class="page-greeting">Earn more with</div>
+      <div class="page-title">Referral Program</div>
+    </div>
+    <div class="card referral-card">
+      <div class="card-body">
+        <div class="referral-top">
+          <div class="referral-icon">🎁</div>
+          <div>
+            <div class="referral-title">Invite & Earn</div>
+            <div class="referral-sub">Earn 5% bonus on every friend's investment</div>
+          </div>
+        </div>
+        <div class="referral-stats">
+          <div class="ref-stat">
+            <div class="ref-stat-val">3</div>
+            <div class="ref-stat-label">Referrals</div>
+          </div>
+          <div class="ref-stat">
+            <div class="ref-stat-val">$180</div>
+            <div class="ref-stat-label">Earned</div>
+          </div>
+          <div class="ref-stat">
+            <div class="ref-stat-val">5%</div>
+            <div class="ref-stat-label">Commission</div>
+          </div>
+        </div>
+        <div class="method-label">YOUR REFERRAL LINK</div>
+        <div class="referral-link-wrap">
+          <div class="referral-link" id="referral-link-display">https://aurumx.com/ref/loading...</div>
+          <button class="copy-btn" onclick="copyRef()">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:0.4rem">
+      <span class="section-head-title">Referral History</span>
+    </div>
+    <div class="tx-list">
+      <div class="tx-item">
+        <div class="tx-icon prof">👤</div>
+        <div class="tx-info"><div class="tx-name">Referral — Sarah K.</div><div class="tx-date">May 10, 2026 · Invested $2,000</div></div>
+        <div><div class="tx-amount pos">+$100</div><div class="tx-status completed">Paid</div></div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon prof">👤</div>
+        <div class="tx-info"><div class="tx-name">Referral — Mike T.</div><div class="tx-date">Apr 22, 2026 · Invested $1,600</div></div>
+        <div><div class="tx-amount pos">+$80</div><div class="tx-status completed">Paid</div></div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon prof">👤</div>
+        <div class="tx-info"><div class="tx-name">Referral — Amara B.</div><div class="tx-date">Mar 14, 2026 · Invested $0</div></div>
+        <div><div class="tx-amount pos">+$0</div><div class="tx-status pending">Pending</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bn-item active" id="bn-overview" onclick="showPage('overview'); setBottomNav('overview')">
+    <span class="bn-icon">📊</span>
+    <span class="bn-label">Overview</span>
+  </button>
+  <button class="bn-item" id="bn-plans" onclick="showPage('plans'); setBottomNav('plans')">
+    <span class="bn-icon">💼</span>
+    <span class="bn-label">Plans</span>
+  </button>
+  <button class="bn-item" id="bn-deposit" onclick="openModal('deposit')">
+    <span class="bn-icon">⬇️</span>
+    <span class="bn-label">Deposit</span>
+  </button>
+  <button class="bn-item" id="bn-history" onclick="showPage('history'); setBottomNav('history')">
+    <span class="bn-icon">📋</span>
+    <span class="bn-label">History</span>
+  </button>
+  <button class="bn-item" id="bn-referral" onclick="showPage('referral'); setBottomNav('referral')">
+    <span class="bn-icon">🎁</span>
+    <span class="bn-label">Referral</span>
+  </button>
+</nav>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal-overlay" id="depositModal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="dep-modal-title">Deposit Funds</div>
+      <button class="sheet-close" onclick="closeModal('deposit');resetDeposit()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <!-- STEP 1: Amount + Method -->
+      <div id="dep-step1">
+        <div class="amount-input-wrap">
+          <span class="amount-symbol">$</span>
+          <input class="amount-input" type="number" placeholder="0.00" id="dep-amount" />
+        </div>
+        <div class="quick-amounts">
+          <button class="quick-amt" onclick="setAmt('dep',500)">$500</button>
+          <button class="quick-amt" onclick="setAmt('dep',1000)">$1,000</button>
+          <button class="quick-amt" onclick="setAmt('dep',5000)">$5,000</button>
+          <button class="quick-amt" onclick="setAmt('dep',10000)">$10,000</button>
+        </div>
+        <div class="method-label">SELECT PAYMENT METHOD</div>
+        <div class="method-grid" id="dep-method-grid" style="grid-template-columns:1fr 1fr">
+          <div class="method-item active" onclick="selectDepMethod(this,'bank')"><span class="method-icon">🏦</span><span class="method-name">Bank Transfer</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'btc')"><span class="method-icon">₿</span><span class="method-name">Bitcoin (BTC)</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'eth')"><span class="method-icon">🔷</span><span class="method-name">Ethereum (ETH)</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'usdc')"><span class="method-icon">🔵</span><span class="method-name">USDC (ERC20)</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'bnb')"><span class="method-icon">🟡</span><span class="method-name">BNB (BEP20)</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'usdterc')"><span class="method-icon">💚</span><span class="method-name">USDT (ERC20)</span></div>
+          <div class="method-item" onclick="selectDepMethod(this,'usdttrc')"><span class="method-icon">💎</span><span class="method-name">USDT (TRC20)</span></div>
+        </div>
+        <button class="btn-sheet" style="margin-top:1rem" onclick="goDepStep2()">Continue →</button>
+      </div>
+
+      <!-- STEP 2: Payment Details -->
+      <div id="dep-step2" style="display:none">
+        <!-- BANK DETAILS -->
+        <div id="dep-bank-details">
+          <div style="background:rgba(201,168,76,0.06);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1rem">
+            <div style="font-size:0.72rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.9rem;font-weight:600">🏦 Bank Transfer Details</div>
+            <div class="bank-row"><span class="bank-label">Bank Name</span><span class="bank-val">Chase Bank</span></div>
+            <div class="bank-row"><span class="bank-label">Account Name</span><span class="bank-val">AURUMX Investments Ltd</span></div>
+            <div class="bank-row"><span class="bank-label">Account No.</span><span class="bank-val" style="display:flex;align-items:center;gap:0.4rem"><span>1234567890</span><button onclick="copyText('1234567890','b1')" id="b1" class="copy-inline">Copy</button></span></div>
+            <div class="bank-row"><span class="bank-label">Routing No.</span><span class="bank-val" style="display:flex;align-items:center;gap:0.4rem"><span>021000021</span><button onclick="copyText('021000021','b2')" id="b2" class="copy-inline">Copy</button></span></div>
+            <div class="bank-row"><span class="bank-label">SWIFT / BIC</span><span class="bank-val" style="display:flex;align-items:center;gap:0.4rem"><span>CHASUS33</span><button onclick="copyText('CHASUS33','b3')" id="b3" class="copy-inline">Copy</button></span></div>
+            <div class="bank-row" style="border:none"><span class="bank-label">Reference</span><span class="bank-val" style="display:flex;align-items:center;gap:0.4rem"><span>AX-JOHNDOE</span><button onclick="copyText('AX-JOHNDOE','b4')" id="b4" class="copy-inline">Copy</button></span></div>
+          </div>
+          <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:8px;padding:0.75rem 1rem;font-size:0.76rem;color:#fbbf24;margin-bottom:1rem;line-height:1.6">⚠️ Always include your reference code so we can match your payment.</div>
+        </div>
+        <!-- CRYPTO DETAILS -->
+        <div id="dep-crypto-details" style="display:none">
+          <div style="background:rgba(201,168,76,0.06);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-bottom:1rem">
+            <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:1rem">
+              <span id="crypto-icon" style="font-size:1.4rem">₿</span>
+              <div><div style="font-size:0.9rem;font-weight:600;color:var(--white)" id="crypto-name">Bitcoin (BTC)</div><div style="font-size:0.72rem;color:var(--muted)" id="crypto-network">Bitcoin Network</div></div>
+            </div>
+            <div style="width:110px;height:110px;background:var(--white);border-radius:8px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#555;text-align:center;padding:0.4rem;line-height:1.4">QR Code<br><span style="font-size:0.5rem;color:#999">Add QR when live</span></div>
+            <div style="font-size:0.7rem;color:var(--muted);text-align:center;margin-bottom:0.6rem;letter-spacing:0.06em;text-transform:uppercase">Wallet Address</div>
+            <div style="background:var(--dark3);border:1px solid var(--border2);border-radius:8px;padding:0.7rem 0.9rem;display:flex;align-items:center;gap:0.5rem">
+              <div style="flex:1;font-size:0.72rem;color:var(--text);word-break:break-all;line-height:1.5" id="wallet-address"></div>
+              <button onclick="copyWallet()" id="wallet-copy-btn" style="background:var(--gold);color:var(--black);border:none;padding:0.35rem 0.7rem;border-radius:5px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0">Copy</button>
+            </div>
+          </div>
+          <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:8px;padding:0.75rem 1rem;font-size:0.76rem;color:#fbbf24;margin-bottom:1rem;line-height:1.6">⚠️ Send only <strong id="crypto-warn-name">BTC</strong> to this address. Wrong coin = permanent loss.</div>
+        </div>
+        <!-- Amount summary -->
+        <div style="background:var(--dark3);border-radius:8px;padding:0.75rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <span style="font-size:0.78rem;color:var(--muted)">Amount to send</span>
+          <span style="font-size:1rem;font-weight:700;color:var(--gold)" id="dep-amt-display">$0.00</span>
+        </div>
+        <button class="btn-sheet" onclick="confirmDeposit()">I Have Sent the Payment ✓</button>
+        <button onclick="resetDeposit()" style="width:100%;margin-top:0.7rem;background:none;border:1px solid var(--border);color:var(--muted);padding:0.75rem;border-radius:8px;font-size:0.85rem;font-family:inherit;cursor:pointer">← Change Method</button>
+      </div>
+
+      <!-- STEP 3: Submitted -->
+      <div id="dep-step3" style="display:none;text-align:center;padding:1.5rem 0">
+        <div style="width:60px;height:60px;border-radius:50%;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem">✓</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--white);margin-bottom:0.5rem">Payment Submitted!</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1.4rem">Your deposit is being reviewed.<br>Balance updates once our team confirms.</div>
+        <button class="btn-sheet" onclick="closeModal('deposit');resetDeposit()">Back to Dashboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Withdraw Funds</div>
+      <button class="sheet-close" onclick="closeModal('withdraw');resetWithdraw()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <!-- STEP 1: Amount + Method -->
+      <div id="wit-step1">
+        <div style="background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.15);border-radius:8px;padding:0.8rem 1rem;margin-bottom:1rem;font-size:0.82rem;color:var(--muted)">
+          Available balance: <strong style="color:var(--green)" id="wit-balance-display">$0.00</strong>
+        </div>
+        <div class="amount-input-wrap">
+          <span class="amount-symbol">$</span>
+          <input class="amount-input" type="number" placeholder="0.00" id="wit-amount" />
+        </div>
+        <div class="quick-amounts">
+          <button class="quick-amt" onclick="setAmt('wit',200)">$200</button>
+          <button class="quick-amt" onclick="setAmt('wit',500)">$500</button>
+          <button class="quick-amt" onclick="setAmt('wit',1000)">$1,000</button>
+          <button class="quick-amt" onclick="setWitMax()">Max</button>
+        </div>
+        <div class="method-label">WITHDRAWAL METHOD</div>
+        <div class="method-grid" id="wit-method-grid" style="grid-template-columns:1fr 1fr">
+          <div class="method-item active" onclick="selectWitMethod(this,'bank')"><span class="method-icon">🏦</span><span class="method-name">Bank Transfer</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'btc')"><span class="method-icon">₿</span><span class="method-name">Bitcoin (BTC)</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'eth')"><span class="method-icon">🔷</span><span class="method-name">Ethereum (ETH)</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'usdc')"><span class="method-icon">🔵</span><span class="method-name">USDC (ERC20)</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'bnb')"><span class="method-icon">🟡</span><span class="method-name">BNB (BEP20)</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'usdterc')"><span class="method-icon">💚</span><span class="method-name">USDT (ERC20)</span></div>
+          <div class="method-item" onclick="selectWitMethod(this,'usdttrc')"><span class="method-icon">💎</span><span class="method-name">USDT (TRC20)</span></div>
+        </div>
+        <button class="btn-sheet" style="margin-top:1rem" onclick="goWitStep2()">Continue →</button>
+      </div>
+
+      <!-- STEP 2: Destination Details -->
+      <div id="wit-step2" style="display:none">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem">Where should we send your funds?</div>
+        <!-- Saved details -->
+        <div id="wit-saved-box" style="display:none;margin-bottom:1rem">
+          <div style="font-size:0.7rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem;font-weight:600">Saved Details</div>
+          <div id="wit-saved-card" onclick="useSavedDetails()" style="background:var(--dark3);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem;cursor:pointer;margin-bottom:0.5rem"></div>
+          <div style="text-align:center;font-size:0.74rem;color:var(--muted);margin-bottom:0.7rem">— or enter new details —</div>
+        </div>
+        <!-- Bank form -->
+        <div id="wit-bank-form">
+          <div style="font-size:0.72rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.7rem;font-weight:600">🏦 Bank Account Details</div>
+          <div class="wit-field"><label class="wit-label">Account Holder Name</label><input class="wit-input" type="text" id="wit-bank-name" placeholder="Full name on account" /></div>
+          <div class="wit-field"><label class="wit-label">Bank Name</label><input class="wit-input" type="text" id="wit-bank-bank" placeholder="e.g. Chase Bank" /></div>
+          <div class="wit-field"><label class="wit-label">Account Number</label><input class="wit-input" type="text" id="wit-bank-acc" placeholder="Your account number" /></div>
+          <div class="wit-field"><label class="wit-label">Routing / SWIFT Code</label><input class="wit-input" type="text" id="wit-bank-routing" placeholder="Routing or SWIFT code" /></div>
+        </div>
+        <!-- Crypto form -->
+        <div id="wit-crypto-form" style="display:none">
+          <div style="font-size:0.72rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.7rem;font-weight:600"><span id="wit-crypto-icon">₿</span> <span id="wit-crypto-label">Bitcoin (BTC)</span> Address</div>
+          <div class="wit-field"><label class="wit-label">Your Wallet Address</label><input class="wit-input" type="text" id="wit-wallet" placeholder="Paste your wallet address" /></div>
+          <div style="font-size:0.74rem;color:#fbbf24;margin-bottom:1rem;line-height:1.5">⚠️ Double-check your address. Funds sent to wrong address cannot be recovered.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem">
+          <input type="checkbox" id="wit-save-check" style="accent-color:var(--gold);width:14px;height:14px" />
+          <label for="wit-save-check" style="font-size:0.78rem;color:var(--muted);cursor:pointer">Save these details for future withdrawals</label>
+        </div>
+        <div style="background:var(--dark3);border-radius:8px;padding:0.75rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <span style="font-size:0.78rem;color:var(--muted)">Withdrawal amount</span>
+          <span style="font-size:1rem;font-weight:700;color:var(--gold)" id="wit-amt-display">$0.00</span>
+        </div>
+        <button class="btn-sheet" onclick="confirmWithdraw()">Submit Withdrawal Request</button>
+        <button onclick="resetWithdraw()" style="width:100%;margin-top:0.7rem;background:none;border:1px solid var(--border);color:var(--muted);padding:0.75rem;border-radius:8px;font-size:0.85rem;font-family:inherit;cursor:pointer">← Back</button>
+      </div>
+
+      <!-- STEP 3: Submitted -->
+      <div id="wit-step3" style="display:none;text-align:center;padding:1.5rem 0">
+        <div style="width:60px;height:60px;border-radius:50%;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem">✓</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--white);margin-bottom:0.5rem">Request Submitted!</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:0.5rem">Your withdrawal is under review.<br>Funds sent within 1–3 business days.</div>
+        <div style="font-size:0.9rem;font-weight:600;color:var(--gold);margin-bottom:1.4rem" id="wit-confirm-amt"></div>
+        <button class="btn-sheet" onclick="closeModal('withdraw');resetWithdraw()">Back to Dashboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE REQUIRED MODAL -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal-sheet" style="border-radius:18px 18px 0 0">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" style="color:#fbbf24">⚠️ Upgrade Required</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Withdrawals are locked on your account</div>
+      </div>
+      <button class="sheet-close" onclick="closeModal('upgrade')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:1.4rem;margin-bottom:1.2rem;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:0.8rem">🔒</div>
+        <div style="font-size:0.95rem;font-weight:600;color:var(--white);margin-bottom:0.5rem">Account Tier Upgrade Needed</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.7">To process withdrawals, your account needs to be upgraded to an eligible tier. This is a one-time requirement to protect your funds.</div>
+      </div>
+      <div style="background:var(--dark3);border-radius:10px;overflow:hidden;margin-bottom:1.2rem">
+        <div style="display:flex;justify-content:space-between;padding:0.8rem 1rem;border-bottom:1px solid var(--border2);font-size:0.82rem"><span style="color:var(--muted)">Current Status</span><span style="color:#fbbf24;font-weight:600">Upgrade Required</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.8rem 1rem;border-bottom:1px solid var(--border2);font-size:0.82rem"><span style="color:var(--muted)">Withdrawals</span><span style="color:var(--red);font-weight:600">🔒 Locked</span></div>
+        <div style="display:flex;justify-content:space-between;padding:0.8rem 1rem;font-size:0.82rem"><span style="color:var(--muted)">Email Sent</span><span style="color:var(--green);font-weight:600">✓ Check your inbox</span></div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem">We have sent you an email with full details on how to upgrade your account. Please contact our support team to complete the process.</div>
+      <a href="/aurumx-contact.html" style="display:block;text-align:center;background:var(--gold);color:var(--black);padding:0.88rem;border-radius:8px;font-size:0.92rem;font-weight:600;text-decoration:none;margin-bottom:0.7rem">Contact Support to Upgrade</a>
+      <button onclick="closeModal('upgrade')" style="width:100%;background:none;border:1px solid var(--border);color:var(--muted);padding:0.8rem;border-radius:8px;font-size:0.88rem;font-family:inherit;cursor:pointer">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<style>
+  .bank-row { display:flex; justify-content:space-between; align-items:center; padding:0.4rem 0; border-bottom:1px solid var(--border2); font-size:0.8rem; }
+  .bank-label { color:var(--muted); }
+  .bank-val { color:var(--text); font-weight:500; }
+  .copy-inline { background:var(--dark4); border:1px solid var(--border2); color:var(--gold); font-size:0.66rem; font-weight:600; padding:0.12rem 0.45rem; border-radius:4px; cursor:pointer; font-family:inherit; }
+  .copy-inline:hover { background:rgba(201,168,76,0.15); }
+  .wit-field { margin-bottom:0.85rem; }
+  .wit-label { display:block; font-size:0.72rem; color:var(--muted); margin-bottom:0.35rem; }
+  .wit-input { width:100%; background:var(--dark3); border:1px solid var(--border2); border-radius:7px; padding:0.7rem 0.9rem; font-size:0.85rem; color:var(--text); font-family:inherit; outline:none; transition:border-color 0.2s; }
+  .wit-input:focus { border-color:rgba(201,168,76,0.5); }
+  .wit-input::placeholder { color:#555; }
+
+  /* PIN GATE */
+  .pin-gate-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    z-index: 99999; flex-direction: column; padding: 1.5rem;
+  }
+  .pin-gate-overlay.hidden { display: none; }
+  .pin-gate-card {
+    background: var(--dark2); border: 1px solid var(--border); border-radius: 18px;
+    padding: 2.5rem 2rem; text-align: center; max-width: 340px; width: 100%;
+  }
+  .pin-gate-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.06em; margin-bottom: 0.3rem;
+  }
+  .pin-gate-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .pin-gate-input {
+    width: 140px; background: var(--dark3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 0.85rem; font-size: 1.6rem; color: var(--text);
+    text-align: center; letter-spacing: 0.3em; font-family: inherit; outline: none;
+    margin: 0 auto 1rem; display: block;
+  }
+  .pin-gate-input:focus { border-color: rgba(201,168,76,0.5); }
+  .pin-gate-error { font-size: 0.78rem; color: var(--red); margin-bottom: 0.8rem; }
+  .pin-gate-btn {
+    background: var(--gold); color: var(--black); border: none;
+    padding: 0.75rem 2.5rem; border-radius: 8px; font-size: 0.9rem;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+</style>
+
+<!-- PIN GATE -->
+<div id="pinGate" class="pin-gate-overlay">
+  <div class="pin-gate-card">
+    <div class="pin-gate-logo">AURUMX</div>
+    <p class="pin-gate-sub">Enter PIN to access your dashboard</p>
+    <input type="password" id="dash-pin-input" class="pin-gate-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" onkeydown="if(event.key==='Enter') submitDashPin()">
+    <p id="dash-pin-error" class="pin-gate-error" style="display:none">Incorrect PIN. Try again.</p>
+    <button class="pin-gate-btn" onclick="submitDashPin()">Unlock</button>
+  </div>
+</div>
+
+<script>
+const DASH_PIN = '1234';
+
+function checkDashPin() {
+  if (sessionStorage.getItem('aurumx_dash_auth') === 'granted') {
+    document.getElementById('pinGate').classList.add('hidden');
+    initDashboard();
+  }
+}
+
+function submitDashPin() {
+  const pin = document.getElementById('dash-pin-input').value;
+  if (pin === DASH_PIN) {
+    sessionStorage.setItem('aurumx_dash_auth', 'granted');
+    document.getElementById('pinGate').classList.add('hidden');
+    document.getElementById('dash-pin-input').value = '';
+    document.getElementById('dash-pin-error').style.display = 'none';
+    initDashboard();
+  } else {
+    document.getElementById('dash-pin-error').style.display = 'block';
+    document.getElementById('dash-pin-input').value = '';
+  }
+}
+
+// ── REAL WALLET ADDRESSES ──
+const WALLETS = {
+  btc:     { icon:'₿',  name:'Bitcoin (BTC)',        network:'Bitcoin Network',            address:'bc1qchx35zkpf6kagnnh3a9k0wfhs32kfj9twt7k2c',   warn:'BTC only' },
+  eth:     { icon:'🔷', name:'Ethereum (ETH)',        network:'Ethereum Network (ERC20)',   address:'0x021FEadDb74F0Bf4f45fDf5B46705211c207d9d7',   warn:'ETH only' },
+  usdc:    { icon:'🔵', name:'USD Coin (USDC ERC20)', network:'Ethereum Network (ERC20)',   address:'0x021FEadDb74F0Bf4f45fDf5B46705211c207d9d7',   warn:'USDC ERC20 only' },
+  bnb:     { icon:'🟡', name:'BNB (BEP20)',           network:'Binance Smart Chain (BEP20)',address:'0x021FEadDb74F0Bf4f45fDf5B46705211c207d9d7',   warn:'BNB BEP20 only' },
+  usdterc: { icon:'💚', name:'USDT (ERC20)',          network:'Ethereum Network (ERC20)',   address:'0x021FEadDb74F0Bf4f45fDf5B46705211c207d9d7',   warn:'USDT ERC20 only' },
+  usdttrc: { icon:'💎', name:'USDT (TRC20)',          network:'TRON Network (TRC20)',       address:'TTazx5zJtkYbvB8vQy66MkLpotJKwsWpbA',           warn:'USDT TRC20 only' },
+};
+
+// ── APP STATE (localStorage) ──
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('aurumx_dash_state')) || getDefaultState(); }
+  catch { return getDefaultState(); }
+}
+
+function getDefaultState() {
+  return {
+    balance: 12480.50,
+    profit: 2480.50,
+    referralBonus: 180,
+    transactions: [
+      { emoji:'⬇️', icon:'dep', name:'Deposit — Bank Transfer', date:'May 25, 2026', amount: 5000, pos: true, status: 'Completed' },
+      { emoji:'⬇️', icon:'dep', name:'Deposit — Bitcoin (BTC)', date:'May 18, 2026', amount: 2500, pos: true, status: 'Completed' },
+      { emoji:'⬇️', icon:'dep', name:'Deposit — USDT (TRC20)', date:'May 10, 2026', amount: 10000, pos: true, status: 'Completed' },
+      { emoji:'⬆️', icon:'wit', name:'Withdrawal — Bank Transfer', date:'May 8, 2026', amount: 500, pos: false, status: 'Completed' },
+    ],
+    savedWithdrawal: null
+  };
+}
+
+function saveState() {
+  localStorage.setItem('aurumx_dash_state', JSON.stringify(state));
+}
+
+let state = loadState();
+let currentDepMethod = 'bank';
+let currentWitMethod = 'bank';
+
+function fmt(n) { return '$' + parseFloat(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  // ── INIT ──
+  function initDashboard() {
+    document.querySelectorAll('.user-avatar, .topbar-avatar').forEach(el => el.textContent = 'JD');
+    const nameEl = document.querySelector('.user-name');
+    if (nameEl) nameEl.textContent = 'John Doe';
+    const planEl = document.querySelector('.user-plan');
+    if (planEl) planEl.textContent = 'Growth Plan';
+    const greet = document.querySelector('.page-greeting');
+    if (greet) greet.textContent = 'Good day,';
+    const title = document.querySelector('.page-title');
+    if (title) title.textContent = 'John Doe 👋';
+
+    const refLink = 'https://aurumx.com/ref/JOHNDOE';
+    const refEl = document.getElementById('referral-link-display');
+    if (refEl) refEl.textContent = refLink;
+
+    updateDashboard();
+    renderInvestments([
+      { plan_name: 'Growth Plan', amount: 5000, roi_min: 0.12, roi_max: 0.18, duration: '6 months', progress: 45, status: 'active', maturity_date: '2026-11-28' },
+      { plan_name: 'Starter Plan', amount: 1000, roi_min: 0.08, roi_max: 0.12, duration: '3 months', progress: 78, status: 'active', maturity_date: '2026-08-28' },
+    ]);
+    renderTransactions(state.transactions);
+  }
+
+  function renderInvestments(investments) {
+    const listEl = document.getElementById('plans-list');
+    const overviewEl = document.getElementById('overview-plans-list');
+    const emptyHTML = `<div id="overview-plans-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2rem;text-align:center;margin-bottom:1.4rem"><div style="font-size:2rem;margin-bottom:0.5rem">💼</div><div style="font-size:0.85rem;font-weight:500;color:var(--text);margin-bottom:0.3rem">No active plans</div><div style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem">Deposit funds first, then choose an investment plan</div><button onclick="window.location='/aurumx-plans.html'" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1.4rem;border-radius:20px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit">View Plans</button></div>`;
+
+    if (!investments.length) {
+      if (overviewEl) overviewEl.innerHTML = emptyHTML;
+      if (listEl) listEl.innerHTML = `<div id="plans-empty" style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2.5rem;text-align:center;margin-bottom:1.2rem"><div style="font-size:2.5rem;margin-bottom:0.6rem">💼</div><div style="font-size:0.95rem;font-weight:600;color:var(--white);margin-bottom:0.4rem">No investment plans yet</div><div style="font-size:0.82rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6">Deposit funds first then activate a plan</div><button onclick="window.location='/aurumx-plans.html'" style="background:var(--gold);color:var(--black);border:none;padding:0.6rem 1.6rem;border-radius:20px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:inherit">View Plans</button></div>`;
+      return;
+    }
+
+    const planHTML = investments.map(inv => {
+      const statusBadge = inv.status === 'active' ? 'badge-active' : inv.status === 'completed' ? 'badge-completed' : 'badge-pending';
+      const progress = inv.progress || 0;
+      const maturity = inv.maturity_date ? new Date(inv.maturity_date).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : '—';
+      return `<div class="plan-item">
+        <div class="plan-item-top"><div><div class="plan-item-name">${inv.plan_name} Plan</div></div><span class="plan-item-badge ${statusBadge}">${inv.status.charAt(0).toUpperCase()+inv.status.slice(1)}</span></div>
+        <div class="plan-item-meta">
+          <div class="plan-meta-item"><div class="plan-meta-label">Invested</div><div class="plan-meta-val">${fmt(inv.amount)}</div></div>
+          <div class="plan-meta-item"><div class="plan-meta-label">ROI</div><div class="plan-meta-val" style="color:var(--gold)">${Math.round((inv.roi_min||0)*100)}–${Math.round((inv.roi_max||0)*100)}%</div></div>
+          <div class="plan-meta-item"><div class="plan-meta-label">Duration</div><div class="plan-meta-val">${inv.duration}</div></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+        <div class="progress-label"><span>${progress}% complete</span><span>Matures ${maturity}</span></div>
+      </div>`;
+    }).join('');
+
+    if (overviewEl) overviewEl.innerHTML = `<div class="plans-list">${planHTML}</div>`;
+    if (listEl) listEl.innerHTML = `<div class="plans-list">${planHTML}<div style="text-align:center;margin-top:1rem"><button onclick="window.location='/aurumx-plans.html'" class="btn-sheet" style="max-width:300px">+ Start New Plan</button></div></div>`;
+  }
+
+  // ── UPDATE STATS ──
+  function updateDashboard() {
+    const balance = state.balance || 0;
+    const profit = state.profit || 0;
+    const referral = state.referralBonus || 0;
+    const hasBalance = balance > 0;
+
+    document.getElementById('portfolio-value').textContent = fmt(balance);
+    document.getElementById('portfolio-empty').style.display = hasBalance ? 'none' : 'block';
+    const changeEl = document.getElementById('portfolio-change');
+    if (hasBalance) {
+      changeEl.textContent = '▲ Active Portfolio';
+      changeEl.style.background = 'rgba(74,222,128,0.1)';
+      changeEl.style.color = 'var(--green)';
+      const bars = document.querySelectorAll('#mini-chart .mini-bar');
+      [20,30,25,45,38,55,50,65,60,75,85,100].forEach((h,i) => { if(bars[i]){bars[i].style.height=h+'%'; bars[i].classList.add('up');} });
+    } else {
+      changeEl.textContent = '— No deposits yet';
+      changeEl.style.background = 'rgba(136,136,128,0.1)';
+      changeEl.style.color = 'var(--muted)';
+    }
+    document.getElementById('stat-invested').textContent = fmt(balance);
+    document.getElementById('stat-profit').textContent = fmt(profit);
+    document.getElementById('stat-profit-sub').textContent = profit > 0 ? 'Total earned' : 'Profits show after plan matures';
+    document.getElementById('stat-withdraw').textContent = fmt(balance);
+    document.getElementById('stat-referral').textContent = fmt(referral);
+  }
+
+  // ── TRANSACTIONS (from state) ──
+  function loadTransactions() { }
+
+  function renderTransactions(txs) {
+    const hasData = txs && txs.length > 0;
+    const recentEl = document.getElementById('recent-tx-list');
+    const historyEl = document.getElementById('history-tx-list');
+    const empty = `<div style="background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:2rem;text-align:center"><div style="font-size:2rem;margin-bottom:0.5rem">📭</div><div style="font-size:0.85rem;font-weight:500;color:var(--text);margin-bottom:0.3rem">No transactions yet</div><div style="font-size:0.78rem;color:var(--muted)">Your deposit history will appear here</div></div>`;
+    if (!hasData) { recentEl.innerHTML = empty; historyEl.innerHTML = empty; return; }
+    const txHTML = txs.map(tx => `
+      <div class="tx-item">
+        <div class="tx-icon ${tx.icon}">${tx.emoji}</div>
+        <div class="tx-info"><div class="tx-name">${tx.name}</div><div class="tx-date">${tx.date}</div></div>
+        <div><div class="tx-amount ${tx.pos?'pos':'neg'}">${tx.pos?'+':'-'}${fmt(tx.amount)}</div><div class="tx-status ${tx.status.toLowerCase()}">${tx.status}</div></div>
+      </div>`).join('');
+    recentEl.innerHTML = `<div class="tx-list">${txHTML}</div>`;
+    historyEl.innerHTML = `<div class="tx-list">${txHTML}</div>`;
+  }
+
+  // ── SIDEBAR ──
+  function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+  // ── PAGE SWITCH ──
+  function showPage(page) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    window.scrollTo(0, 0);
+  }
+
+  // ── BOTTOM NAV ──
+  function setBottomNav(page) {
+    document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('bn-' + page);
+    if (btn) btn.classList.add('active');
+  }
+
+  // ── MODALS ──
+  function openModal(type) {
+    if (type === 'withdraw') document.getElementById('wit-balance-display').textContent = fmt(state.balance);
+    document.getElementById(type + 'Modal').classList.add('open');
+  }
+  function closeModal(type) { document.getElementById(type + 'Modal').classList.remove('open'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+  });
+
+  // ── QUICK AMOUNTS ──
+  function setAmt(type, val) {
+    document.getElementById(type + '-amount').value = val;
+    const prefix = type === 'dep' ? '#dep-step1' : '#wit-step1';
+    document.querySelectorAll(prefix + ' .quick-amt').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+  function setWitMax() {
+    document.getElementById('wit-amount').value = state.balance;
+    document.querySelectorAll('#wit-step1 .quick-amt').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // ══ DEPOSIT FLOW ══
+  function selectDepMethod(el, method) {
+    document.querySelectorAll('#dep-method-grid .method-item').forEach(m => m.classList.remove('active'));
+    el.classList.add('active'); currentDepMethod = method;
+  }
+
+  function goDepStep2() {
+    const amt = parseFloat(document.getElementById('dep-amount').value);
+    if (!amt || amt <= 0) { showToast('Please enter a deposit amount.', 'error'); return; }
+    document.getElementById('dep-step1').style.display = 'none';
+    document.getElementById('dep-step2').style.display = 'block';
+    document.getElementById('dep-modal-title').textContent = 'Send Payment';
+    document.getElementById('dep-amt-display').textContent = fmt(amt);
+    if (currentDepMethod === 'bank') {
+      document.getElementById('dep-bank-details').style.display = 'block';
+      document.getElementById('dep-crypto-details').style.display = 'none';
+    } else {
+      document.getElementById('dep-bank-details').style.display = 'none';
+      document.getElementById('dep-crypto-details').style.display = 'block';
+      const w = WALLETS[currentDepMethod];
+      document.getElementById('crypto-icon').textContent = w.icon;
+      document.getElementById('crypto-name').textContent = w.name;
+      document.getElementById('crypto-network').textContent = w.network;
+      document.getElementById('wallet-address').textContent = w.address;
+      document.getElementById('crypto-warn-name').textContent = w.warn;
+    }
+  }
+
+  function resetDeposit() {
+    ['dep-step1','dep-step2','dep-step3'].forEach((s,i) => document.getElementById(s).style.display = i===0 ? 'block' : 'none');
+    document.getElementById('dep-modal-title').textContent = 'Deposit Funds';
+    document.getElementById('dep-amount').value = '';
+    document.querySelectorAll('#dep-step1 .quick-amt').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#dep-method-grid .method-item').forEach((m,i) => m.classList.toggle('active', i===0));
+    currentDepMethod = 'bank';
+  }
+
+  function copyWallet() {
+    const addr = document.getElementById('wallet-address').textContent;
+    navigator.clipboard.writeText(addr).catch(()=>{});
+    const btn = document.getElementById('wallet-copy-btn');
+    btn.textContent = 'Copied!'; setTimeout(()=> btn.textContent = 'Copy', 2000);
+    showToast('✓ Wallet address copied!', 'success');
+  }
+
+  function copyText(text, btnId) {
+    navigator.clipboard.writeText(text).catch(()=>{});
+    const btn = document.getElementById(btnId);
+    const orig = btn.textContent; btn.textContent = '✓';
+    setTimeout(()=> btn.textContent = orig, 2000);
+    showToast('✓ Copied!', 'success');
+  }
+
+  function confirmDeposit() {
+    const amt = parseFloat(document.getElementById('dep-amount').value);
+    const methodName = currentDepMethod === 'bank' ? 'Bank Transfer' : WALLETS[currentDepMethod].name;
+    const today = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    state.transactions.unshift({ emoji:'⬇️', icon:'dep', name:'Deposit — ' + methodName, date: today, amount: amt, pos: true, status: 'Pending' });
+    state.balance += amt;
+    saveState();
+    document.getElementById('dep-step2').style.display = 'none';
+    document.getElementById('dep-step3').style.display = 'block';
+    document.getElementById('dep-modal-title').textContent = 'Payment Submitted';
+    renderTransactions(state.transactions);
+    updateDashboard();
+  }
+
+  // ══ WITHDRAW FLOW ══
+  function selectWitMethod(el, method) {
+    document.querySelectorAll('#wit-method-grid .method-item').forEach(m => m.classList.remove('active'));
+    el.classList.add('active'); currentWitMethod = method;
+  }
+
+  function goWitStep2() {
+    const amt = parseFloat(document.getElementById('wit-amount').value);
+    if (!amt || amt <= 0) { showToast('Please enter a withdrawal amount.', 'error'); return; }
+    if (amt > state.balance) { showToast('Amount exceeds your available balance.', 'error'); return; }
+    document.getElementById('wit-step1').style.display = 'none';
+    document.getElementById('wit-step2').style.display = 'block';
+    document.getElementById('wit-amt-display').textContent = fmt(amt);
+    const isBank = currentWitMethod === 'bank';
+    document.getElementById('wit-bank-form').style.display = isBank ? 'block' : 'none';
+    document.getElementById('wit-crypto-form').style.display = isBank ? 'none' : 'block';
+    if (!isBank) {
+      const w = WALLETS[currentWitMethod];
+      document.getElementById('wit-crypto-icon').textContent = w.icon;
+      document.getElementById('wit-crypto-label').textContent = w.name;
+    }
+  }
+
+  function useSavedDetails() {
+    const s = state.savedWithdrawal; if (!s) return;
+    if (currentWitMethod === 'bank') {
+      document.getElementById('wit-bank-name').value = s.holderName||'';
+      document.getElementById('wit-bank-bank').value = s.bankName||'';
+      document.getElementById('wit-bank-acc').value = s.bankAcc||'';
+      document.getElementById('wit-bank-routing').value = s.routing||'';
+    } else { document.getElementById('wit-wallet').value = s.wallet||''; }
+    showToast('✓ Saved details loaded', 'success');
+  }
+
+  function resetWithdraw() {
+    ['wit-step1','wit-step2','wit-step3'].forEach((s,i) => document.getElementById(s).style.display = i===0 ? 'block' : 'none');
+    document.getElementById('wit-amount').value = '';
+    document.querySelectorAll('#wit-step1 .quick-amt').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#wit-method-grid .method-item').forEach((m,i) => m.classList.toggle('active', i===0));
+    currentWitMethod = 'bank';
+  }
+
+  function confirmWithdraw() {
+    const amt = parseFloat(document.getElementById('wit-amount').value);
+    const isBank = currentWitMethod === 'bank';
+    if (isBank) {
+      if (!document.getElementById('wit-bank-acc').value.trim()) { showToast('Please enter your account number.', 'error'); return; }
+      if (!document.getElementById('wit-bank-bank').value.trim()) { showToast('Please enter your bank name.', 'error'); return; }
+    } else {
+      if (!document.getElementById('wit-wallet').value.trim()) { showToast('Please enter your wallet address.', 'error'); return; }
+    }
+    const methodName = isBank ? 'Bank Transfer' : WALLETS[currentWitMethod].name;
+    const today = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    state.transactions.unshift({ emoji:'⬆️', icon:'wit', name:'Withdrawal — ' + methodName, date: today, amount: amt, pos: false, status: 'Pending' });
+    state.balance -= amt;
+    if (document.getElementById('wit-save-check').checked) {
+      state.savedWithdrawal = {
+        holderName: document.getElementById('wit-bank-name').value,
+        bankName: document.getElementById('wit-bank-bank').value,
+        bankAcc: document.getElementById('wit-bank-acc').value,
+        routing: document.getElementById('wit-bank-routing').value,
+        wallet: document.getElementById('wit-wallet').value
+      };
+    }
+    saveState();
+    document.getElementById('wit-step2').style.display = 'none';
+    document.getElementById('wit-step3').style.display = 'block';
+    document.getElementById('wit-confirm-amt').textContent = fmt(amt) + ' via ' + methodName;
+    renderTransactions(state.transactions);
+    updateDashboard();
+  }
+
+  function showUpgradeBlock() {
+    document.getElementById('upgradeModal').classList.add('open');
+  }
+
+  function copyRef() {
+    navigator.clipboard.writeText('https://aurumx.com/ref/JOHNDOE').catch(()=>{});
+    showToast('✓ Referral link copied!', 'success');
+  }
+
+  function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show ' + type;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function exitDashboard() { sessionStorage.removeItem('aurumx_dash_auth'); window.location.href = '/aurumx.html'; }
+
+  checkDashPin();
+</script>
+</body>
+</html>

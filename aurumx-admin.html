@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AURUMX — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E4C97E; --gold-dark: #9A7A2E;
+    --black: #0A0A0A; --dark: #111111; --dark2: #181818; --dark3: #222222; --dark4: #2a2a2a;
+    --border: rgba(201,168,76,0.15); --border2: rgba(255,255,255,0.06);
+    --text: #E8E8E0; --muted: #888880; --white: #F5F3EE;
+    --green: #4ade80; --red: #f87171; --yellow: #fbbf24; --blue: #60a5fa;
+    --sidebar-w: 240px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--dark); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 200;
+    transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-header {
+    padding: 1.4rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; }
+  .admin-badge { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; background: rgba(201,168,76,0.15); color: var(--gold); padding: 0.2rem 0.5rem; border-radius: 3px; }
+  .sidebar-close { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; display: none; }
+
+  .sidebar-nav { flex: 1; padding: 0.8rem 0; overflow-y: auto; }
+  .nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; padding: 0.8rem 1.2rem 0.3rem; }
+  .nav-item {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.2rem;
+    font-size: 0.85rem; color: var(--muted); cursor: pointer;
+    border-left: 2px solid transparent; transition: all 0.2s; text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(201,168,76,0.05); color: var(--text); }
+  .nav-item.active { background: rgba(201,168,76,0.08); color: var(--gold); border-left-color: var(--gold); }
+  .nav-icon { font-size: 0.95rem; width: 18px; text-align: center; }
+  .nav-count { margin-left: auto; background: var(--red); color: #fff; font-size: 0.62rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 20px; }
+  .nav-count.yellow { background: var(--yellow); color: var(--black); }
+
+  .sidebar-footer { padding: 1rem 1.2rem; border-top: 1px solid var(--border); }
+  .logout-btn { display: flex; align-items: center; gap: 0.6rem; font-size: 0.83rem; color: var(--muted); cursor: pointer; background: none; border: none; font-family: inherit; transition: color 0.2s; }
+  .logout-btn:hover { color: var(--red); }
+
+  /* ── OVERLAY ── */
+  .overlay { display: none; position: fixed; inset: 0; z-index: 199; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+  .overlay.show { display: block; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: fixed; top: 0; right: 0; left: 0; z-index: 100; height: 58px;
+    background: rgba(10,10,10,0.95); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 1.2rem;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.8rem; }
+  .menu-btn { background: none; border: 1px solid var(--border); color: var(--text); padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.95rem; cursor: pointer; transition: border-color 0.2s; }
+  .menu-btn:hover { border-color: var(--gold); }
+  .topbar-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+  .topbar-badge { font-size: 0.62rem; font-weight: 700; background: var(--gold); color: var(--black); padding: 0.15rem 0.45rem; border-radius: 3px; letter-spacing: 0.06em; }
+  .topbar-right { display: flex; align-items: center; gap: 0.7rem; }
+  .notif-btn { background: none; border: 1px solid var(--border); color: var(--muted); width: 34px; height: 34px; border-radius: 7px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+  .notif-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); border: 1px solid var(--black); }
+  .admin-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-dark), var(--gold)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; color: var(--black); cursor: pointer; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; margin-top: 58px; padding: 1.4rem 1.2rem 4rem; max-width: 100%; }
+
+  /* ── PAGE ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 1.6rem; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--white); }
+  .page-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.4rem; }
+  .stat-card {
+    background: var(--dark2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.1rem 1.2rem; position: relative; overflow: hidden;
+  }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .stat-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .stat-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--white); line-height: 1; }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-change { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ── SECTION HEAD ── */
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+  .section-head-title { font-size: 0.92rem; font-weight: 600; color: var(--white); }
+  .section-head-right { display: flex; gap: 0.5rem; align-items: center; }
+
+  /* ── FILTER TABS ── */
+  .filter-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-tab { background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.78rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .filter-tab.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+
+  /* ── TABLE / LIST ── */
+  .data-list { display: flex; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .data-item { background: var(--dark2); padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.9rem; }
+  .data-item:last-child { border-bottom: none; }
+  .data-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--dark3), var(--dark4)); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+  .data-info { flex: 1; min-width: 0; }
+  .data-name { font-size: 0.85rem; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .data-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+  .data-amount { font-size: 0.9rem; font-weight: 600; }
+  .data-amount.pos { color: var(--green); }
+  .data-amount.neg { color: var(--red); }
+  .data-amount.gold { color: var(--gold); }
+  .data-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+
+  /* ── BADGES ── */
+  .badge { font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 20px; white-space: nowrap; }
+  .badge-pending { background: rgba(251,191,36,0.1); color: var(--yellow); }
+  .badge-active { background: rgba(74,222,128,0.1); color: var(--green); }
+  .badge-completed { background: rgba(201,168,76,0.1); color: var(--gold); }
+  .badge-rejected { background: rgba(248,113,113,0.1); color: var(--red); }
+  .badge-blocked { background: rgba(248,113,113,0.1); color: var(--red); }
+
+  /* ── ACTION BUTTONS ── */
+  .btn-approve { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); color: var(--green); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-approve:hover { background: rgba(74,222,128,0.2); }
+  .btn-reject { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: var(--red); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-reject:hover { background: rgba(248,113,113,0.2); }
+  .btn-view { background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-view:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-block { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: var(--red); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-unblock { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); color: var(--green); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
+  .btn-delete { background: none; border: none; color: var(--red); font-size: 0.85rem; cursor: pointer; padding: 0.3rem; opacity: 0.6; transition: opacity 0.2s; }
+  .btn-delete:hover { opacity: 1; }
+  .btn-credit { background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); padding: 0.3rem 0.7rem; border-radius: 5px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-credit:hover { background: rgba(201,168,76,0.2); }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    background: var(--dark3); border: 1px solid var(--border2); border-radius: 8px;
+    display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; margin-bottom: 1rem;
+  }
+  .search-bar input { flex: 1; background: none; border: none; outline: none; font-size: 0.85rem; color: var(--text); font-family: inherit; }
+  .search-bar input::placeholder { color: #555; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { background: var(--dark2); border: 1px solid var(--border); border-radius: 10px; padding: 2.5rem; text-align: center; }
+  .empty-icon { font-size: 2.2rem; margin-bottom: 0.5rem; }
+  .empty-title { font-size: 0.9rem; font-weight: 600; color: var(--white); margin-bottom: 0.3rem; }
+  .empty-sub { font-size: 0.8rem; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 1.2rem; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; padding: 0; width: 100%; max-width: 420px; position: relative; overflow: hidden; }
+  .modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .modal-header { padding: 1.4rem 1.4rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+  .modal-body { padding: 1.4rem; }
+  .modal-field { margin-bottom: 1.1rem; }
+  .modal-field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.4rem; letter-spacing: 0.04em; }
+  .modal-field input, .modal-field select { width: 100%; background: var(--dark3); border: 1px solid var(--border2); border-radius: 7px; padding: 0.7rem 0.9rem; font-size: 0.88rem; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s; }
+  .modal-field input:focus, .modal-field select:focus { border-color: rgba(201,168,76,0.5); }
+  .modal-field select option { background: var(--dark3); }
+  .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.4rem; }
+  .btn-modal-confirm { flex: 1; background: var(--gold); color: var(--black); border: none; padding: 0.8rem; border-radius: 7px; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; }
+  .btn-modal-confirm:hover { background: var(--gold-light); }
+  .btn-modal-cancel { flex: 1; background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.8rem; border-radius: 7px; font-size: 0.88rem; font-family: inherit; cursor: pointer; transition: all 0.2s; }
+  .btn-modal-cancel:hover { border-color: var(--border); color: var(--text); }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-modal-body { padding: 1.6rem 1.4rem; text-align: center; }
+  .confirm-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .confirm-title { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 0.4rem; }
+  .confirm-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.4rem; }
+
+  /* ── USER DETAIL CARD ── */
+  .user-detail { background: var(--dark3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .user-detail-row { display: flex; justify-content: space-between; padding: 0.35rem 0; border-bottom: 1px solid var(--border2); }
+  .user-detail-row:last-child { border-bottom: none; }
+  .user-detail-label { font-size: 0.75rem; color: var(--muted); }
+  .user-detail-val { font-size: 0.78rem; font-weight: 500; color: var(--text); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; background: rgba(17,17,17,0.97); border-top: 1px solid var(--border); display: flex; padding: 0.4rem 0 env(safe-area-inset-bottom); }
+  .bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.35rem 0; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .bn-icon { font-size: 1.1rem; }
+  .bn-label { font-size: 0.58rem; color: var(--muted); }
+  .bn-item.active .bn-label { color: var(--gold); }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 5rem; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--dark2); border: 1px solid var(--border); padding: 0.65rem 1.3rem; border-radius: 8px; font-size: 0.82rem; color: var(--text); opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 999; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(74,222,128,0.3); color: var(--green); }
+  .toast.error { border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+  /* ── ADMIN LOGIN GATE ── */
+  .admin-gate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--black);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+  }
+  .admin-gate.hidden { display: none; }
+  .gate-box {
+    width: 100%; max-width: 400px;
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; position: relative;
+  }
+  .gate-box::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .gate-header { padding: 2rem 2rem 1.4rem; text-align: center; }
+  .gate-logo { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; color:var(--gold); letter-spacing:0.08em; margin-bottom:0.3rem; }
+  .gate-badge { display:inline-block; background:rgba(201,168,76,0.12); border:1px solid var(--border); color:var(--gold); font-size:0.7rem; font-weight:700; letter-spacing:0.1em; padding:0.2rem 0.7rem; border-radius:20px; margin-bottom:1rem; }
+  .gate-title { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:700; color:var(--white); margin-bottom:0.3rem; }
+  .gate-sub { font-size:0.8rem; color:var(--muted); }
+  .gate-body { padding:0 2rem 2rem; }
+  .gate-field { margin-bottom:1rem; }
+  .gate-label { display:block; font-size:0.74rem; color:var(--muted); margin-bottom:0.4rem; letter-spacing:0.04em; }
+  .gate-input { width:100%; background:var(--dark3); border:1px solid var(--border2); border-radius:8px; padding:0.78rem 1rem; font-size:0.88rem; color:var(--text); font-family:inherit; outline:none; transition:border-color 0.2s; }
+  .gate-input:focus { border-color:rgba(201,168,76,0.5); }
+  .gate-input::placeholder { color:#555; }
+  .gate-input-wrap { position:relative; }
+  .gate-eye { position:absolute; right:0.9rem; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; }
+  .gate-btn { width:100%; background:var(--gold); color:var(--black); border:none; padding:0.88rem; border-radius:8px; font-size:0.92rem; font-weight:600; font-family:inherit; cursor:pointer; transition:background 0.2s; display:flex; align-items:center; justify-content:center; gap:0.5rem; margin-top:0.5rem; }
+  .gate-btn:hover { background:var(--gold-light); }
+  .gate-btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .gate-spinner { width:15px; height:15px; border:2px solid rgba(0,0,0,0.25); border-top-color:var(--black); border-radius:50%; animation:gspin 0.6s linear infinite; display:none; }
+  .gate-btn.loading .gate-spinner { display:block; }
+  @keyframes gspin { to { transform:rotate(360deg); } }
+  .gate-error { background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.2); border-radius:8px; padding:0.65rem 0.9rem; font-size:0.8rem; color:var(--red); margin-bottom:1rem; display:none; text-align:center; }
+  .gate-error.show { display:block; }
+
+  /* PIN dots */
+  .pin-dots { display:flex; gap:0.9rem; justify-content:center; margin:1.2rem 0; }
+  .pin-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--border); background:transparent; transition:all 0.2s; }
+  .pin-dot.filled { background:var(--gold); border-color:var(--gold); }
+  .pin-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:0.6rem; margin-bottom:1rem; }
+  .pin-key { background:var(--dark3); border:1px solid var(--border2); border-radius:10px; padding:0.9rem; font-size:1.1rem; font-weight:600; color:var(--text); cursor:pointer; font-family:inherit; transition:all 0.2s; text-align:center; }
+  .pin-key:hover { background:var(--dark4); border-color:var(--gold); color:var(--gold); }
+  .pin-key.del { font-size:0.9rem; color:var(--muted); }
+  .gate-step { display:none; }
+  .gate-step.active { display:block; }
+
+  /* Lock icon */
+  .lock-icon { width:52px; height:52px; border-radius:50%; background:rgba(201,168,76,0.1); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin:0 auto 1rem; }
+  .attempts-left { font-size:0.72rem; color:var(--muted); text-align:center; margin-top:0.5rem; }
+  .attempts-left span { color:var(--red); font-weight:600; }
+
+  /* ── MAIL STYLES ── */
+  .mail-compose { background:var(--dark2); border:1px solid var(--border); border-radius:12px; overflow:hidden; position:relative; margin-bottom:1.4rem; }
+  .mail-compose::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .mail-compose-header { padding:1.2rem 1.4rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:0.7rem; }
+  .mail-compose-title { font-size:0.95rem; font-weight:600; color:var(--white); }
+  .mail-compose-body { padding:1.4rem; }
+  .mail-field { margin-bottom:1rem; }
+  .mail-label { display:block; font-size:0.72rem; font-weight:600; letter-spacing:0.08em; color:var(--gold); text-transform:uppercase; margin-bottom:0.45rem; }
+  .mail-input,.mail-select,.mail-textarea { width:100%; background:var(--dark3); border:1px solid var(--border2); border-radius:8px; padding:0.75rem 1rem; font-size:0.86rem; color:var(--text); font-family:inherit; outline:none; transition:border-color 0.2s; }
+  .mail-input:focus,.mail-select:focus,.mail-textarea:focus { border-color:rgba(201,168,76,0.5); }
+  .mail-input::placeholder,.mail-textarea::placeholder { color:#555; }
+  .mail-select { appearance:none; cursor:pointer; }
+  .mail-select option { background:var(--dark3); }
+  .mail-textarea { resize:vertical; min-height:140px; line-height:1.7; }
+  .mail-char { font-size:0.7rem; color:var(--muted); text-align:right; margin-top:0.3rem; }
+  .mail-actions { display:flex; gap:0.8rem; margin-top:0.5rem; flex-wrap:wrap; }
+  .btn-send-all { background:var(--gold); color:var(--black); border:none; padding:0.8rem 1.6rem; border-radius:7px; font-size:0.88rem; font-weight:600; font-family:inherit; cursor:pointer; transition:background 0.2s; display:flex; align-items:center; gap:0.5rem; }
+  .btn-send-all:hover { background:var(--gold-light); }
+  .btn-send-all:disabled { opacity:0.6; cursor:not-allowed; }
+  .btn-send-one { background:var(--dark3); border:1px solid var(--border); color:var(--text); padding:0.8rem 1.4rem; border-radius:7px; font-size:0.88rem; font-family:inherit; cursor:pointer; transition:all 0.2s; }
+  .btn-send-one:hover { border-color:var(--gold); color:var(--gold); }
+  .mail-spinner { width:15px; height:15px; border:2px solid rgba(0,0,0,0.25); border-top-color:var(--black); border-radius:50%; animation:mspin 0.6s linear infinite; display:none; }
+  .btn-send-all.loading .mail-spinner { display:block; }
+  @keyframes mspin { to { transform:rotate(360deg); } }
+  .mail-log-item { background:var(--dark2); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.7rem; }
+  .mail-log-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.4rem; }
+  .mail-log-subject { font-size:0.88rem; font-weight:600; color:var(--white); }
+  .mail-log-time { font-size:0.7rem; color:var(--muted); flex-shrink:0; margin-left:0.5rem; }
+  .mail-log-meta { font-size:0.75rem; color:var(--muted); margin-bottom:0.4rem; }
+  .mail-log-preview { font-size:0.78rem; color:var(--muted); line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sent-badge { font-size:0.65rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:20px; background:rgba(74,222,128,0.1); color:var(--green); }
+  .broadcast-badge { font-size:0.65rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:20px; background:rgba(201,168,76,0.1); color:var(--gold); }
+  .template-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; margin-bottom:1.2rem; }
+  .template-card { background:var(--dark3); border:1px solid var(--border2); border-radius:8px; padding:0.9rem 1rem; cursor:pointer; transition:all 0.2s; }
+  .template-card:hover { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+  .template-icon { font-size:1.1rem; margin-bottom:0.3rem; }
+  .template-name { font-size:0.8rem; font-weight:600; color:var(--text); margin-bottom:0.2rem; }
+  .template-desc { font-size:0.7rem; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ -->
+<!-- ADMIN LOGIN GATE (blocks everything) -->
+<!-- ═══════════════════════════════════ -->
+<div class="admin-gate" id="adminGate">
+  <div class="gate-box">
+    <div class="gate-header">
+      <div class="gate-logo">AURUMX</div>
+      <div class="gate-badge">ADMIN ACCESS</div>
+      <div class="lock-icon">🔐</div>
+      <div class="gate-title" id="gate-title">Admin Login</div>
+      <div class="gate-sub" id="gate-sub">Sign in with your admin credentials</div>
+    </div>
+    <div class="gate-body">
+      <div class="gate-error" id="gate-error"></div>
+
+      <!-- STEP 1: Email + Password -->
+      <div class="gate-step active" id="gate-step1">
+        <div class="gate-field">
+          <label class="gate-label">Admin Email</label>
+          <input class="gate-input" type="email" id="gate-email" placeholder="admin@aurumx.com" />
+        </div>
+        <div class="gate-field">
+          <label class="gate-label">Password</label>
+          <div class="gate-input-wrap">
+            <input class="gate-input" type="password" id="gate-password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')submitGateLogin()" />
+            <button class="gate-eye" onclick="toggleGatePw()">👁</button>
+          </div>
+        </div>
+        <button class="gate-btn" id="gate-login-btn" onclick="submitGateLogin()">
+          <span>Continue →</span>
+          <span class="gate-spinner"></span>
+        </button>
+      </div>
+
+      <!-- STEP 2: PIN -->
+      <div class="gate-step" id="gate-step2">
+        <div class="pin-dots">
+          <div class="pin-dot" id="pd0"></div>
+          <div class="pin-dot" id="pd1"></div>
+          <div class="pin-dot" id="pd2"></div>
+          <div class="pin-dot" id="pd3"></div>
+          <div class="pin-dot" id="pd4"></div>
+          <div class="pin-dot" id="pd5"></div>
+        </div>
+        <div class="pin-pad">
+          <button class="pin-key" onclick="pinPress('1')">1</button>
+          <button class="pin-key" onclick="pinPress('2')">2</button>
+          <button class="pin-key" onclick="pinPress('3')">3</button>
+          <button class="pin-key" onclick="pinPress('4')">4</button>
+          <button class="pin-key" onclick="pinPress('5')">5</button>
+          <button class="pin-key" onclick="pinPress('6')">6</button>
+          <button class="pin-key" onclick="pinPress('7')">7</button>
+          <button class="pin-key" onclick="pinPress('8')">8</button>
+          <button class="pin-key" onclick="pinPress('9')">9</button>
+          <button class="pin-key" onclick="pinPress('0')" style="grid-column:2">0</button>
+          <button class="pin-key del" onclick="pinDelete()">⌫</button>
+        </div>
+        <div class="attempts-left" id="attempts-label"></div>
+        <button class="gate-btn" onclick="goGateStep(1)" style="background:transparent;border:1px solid var(--border);color:var(--muted);margin-top:0.5rem">← Back</button>
+      </div>
+
+      <!-- STEP 3: Locked out -->
+      <div class="gate-step" id="gate-step3">
+        <div style="text-align:center;padding:1rem 0">
+          <div style="font-size:2.5rem;margin-bottom:0.8rem">🚫</div>
+          <div style="font-size:0.92rem;font-weight:600;color:var(--red);margin-bottom:0.5rem">Access Locked</div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem">Too many failed attempts.<br>Try again in <strong id="lockdown-timer" style="color:var(--gold)">5:00</strong></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- END GATE -->
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div>
+      <div class="sidebar-logo">AURUMX</div>
+      <div class="admin-badge">ADMIN</div>
+    </div>
+    <button class="sidebar-close" id="sidebar-close-btn" onclick="closeSidebar()">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Dashboard</div>
+    <a class="nav-item active" onclick="showPage('overview'); closeSidebar()"><span class="nav-icon">📊</span> Overview</a>
+    <div class="nav-label">Manage</div>
+    <a class="nav-item" onclick="showPage('deposits'); closeSidebar()"><span class="nav-icon">⬇️</span> Deposits <span class="nav-count yellow" id="dep-count">0</span></a>
+    <a class="nav-item" onclick="showPage('withdrawals'); closeSidebar()"><span class="nav-icon">⬆️</span> Withdrawals <span class="nav-count" id="wit-count">0</span></a>
+    <a class="nav-item" onclick="showPage('users'); closeSidebar()"><span class="nav-icon">👥</span> Users</a>
+    <a class="nav-item" onclick="showPage('profits'); closeSidebar()"><span class="nav-icon">💰</span> Credit Profits</a>
+    <a class="nav-item" onclick="showPage('mail'); closeSidebar()"><span class="nav-icon">✉️</span> Send Mail</a>
+    <a class="nav-item" onclick="showPage('messages'); closeSidebar()"><span class="nav-icon">📩</span> Messages <span class="nav-count" id="msg-count" style="display:none">0</span></a>
+    <div class="nav-label">System</div>
+    <a class="nav-item" onclick="closeSidebar()"><span class="nav-icon">⚙️</span> Settings</a>
+    <a class="nav-item" onclick="closeSidebar()"><span class="nav-icon">🔔</span> Notifications</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="sessionStorage.removeItem('aurumx_admin_session'); location.reload()">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" onclick="openSidebar()">☰</button>
+    <span class="topbar-logo">AURUMX</span>
+    <span class="topbar-badge">ADMIN</span>
+  </div>
+  <div class="topbar-right">
+    <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+    <div class="admin-avatar">AD</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ══════════ OVERVIEW ══════════ -->
+  <div class="page active" id="page-overview">
+    <div class="page-header">
+      <div class="page-title">Admin Overview</div>
+      <div class="page-sub">Welcome back, Admin. Here's what's happening.</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="ov-users">0</div>
+        <div class="stat-change" id="ov-users-sub">No users yet</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⬇️</div>
+        <div class="stat-label">Total Deposits</div>
+        <div class="stat-value green" id="ov-deposits">$0.00</div>
+        <div class="stat-change" id="ov-deposits-sub">0 transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⬆️</div>
+        <div class="stat-label">Total Withdrawals</div>
+        <div class="stat-value red" id="ov-withdrawals">$0.00</div>
+        <div class="stat-change" id="ov-withdrawals-sub">0 transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Profits Paid Out</div>
+        <div class="stat-value gold" id="ov-profits">$0.00</div>
+        <div class="stat-change" id="ov-profits-sub">0 credits</div>
+      </div>
+    </div>
+
+    <!-- Pending Actions -->
+    <div class="section-head"><span class="section-head-title">Pending Actions</span></div>
+    <div id="pending-list">
+      <div class="empty-state">
+        <div class="empty-icon">✅</div>
+        <div class="empty-title">All clear!</div>
+        <div class="empty-sub">No pending deposits or withdrawals</div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section-head" style="margin-top:1.4rem"><span class="section-head-title">Recent Activity</span></div>
+    <div id="recent-activity">
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No activity yet</div>
+        <div class="empty-sub">Approved transactions will appear here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ DEPOSITS ══════════ -->
+  <div class="page" id="page-deposits">
+    <div class="page-header">
+      <div class="page-title">Deposits</div>
+      <div class="page-sub">Review and approve investor deposit requests</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterList('dep','all',this)">All</button>
+      <button class="filter-tab" onclick="filterList('dep','pending',this)">Pending</button>
+      <button class="filter-tab" onclick="filterList('dep','completed',this)">Approved</button>
+      <button class="filter-tab" onclick="filterList('dep','rejected',this)">Rejected</button>
+    </div>
+    <div id="dep-list">
+      <div class="empty-state">
+        <div class="empty-icon">⬇️</div>
+        <div class="empty-title">No deposit requests</div>
+        <div class="empty-sub">Investor deposits will appear here for approval</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ WITHDRAWALS ══════════ -->
+  <div class="page" id="page-withdrawals">
+    <div class="page-header">
+      <div class="page-title">Withdrawals</div>
+      <div class="page-sub">Review and process withdrawal requests</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterList('wit','all',this)">All</button>
+      <button class="filter-tab" onclick="filterList('wit','pending',this)">Pending</button>
+      <button class="filter-tab" onclick="filterList('wit','completed',this)">Approved</button>
+      <button class="filter-tab" onclick="filterList('wit','rejected',this)">Rejected</button>
+    </div>
+    <div id="wit-list">
+      <div class="empty-state">
+        <div class="empty-icon">⬆️</div>
+        <div class="empty-title">No withdrawal requests</div>
+        <div class="empty-sub">Investor withdrawal requests will appear here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ USERS ══════════ -->
+  <div class="page" id="page-users">
+    <div class="page-header">
+      <div class="page-title">Users</div>
+      <div class="page-sub">Manage all registered investors</div>
+    </div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search by name or email…" oninput="searchUsers(this.value)" id="user-search" />
+    </div>
+    <div id="users-list">
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <div class="empty-title">No users yet</div>
+        <div class="empty-sub">Registered investors will appear here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CREDIT PROFITS ══════════ -->
+  <div class="page" id="page-profits">
+    <div class="page-header">
+      <div class="page-title">Credit Profits</div>
+      <div class="page-sub">Manually credit profit to an investor's account</div>
+    </div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search investor…" oninput="searchProfitUsers(this.value)" id="profit-search" />
+    </div>
+    <div id="profit-users-list">
+      <div class="empty-state">
+        <div class="empty-icon">💰</div>
+        <div class="empty-title">No investors yet</div>
+        <div class="empty-sub">Investors with active balances will appear here</div>
+      </div>
+    </div>
+
+    <!-- Credit log -->
+    <div class="section-head" style="margin-top:1.4rem">
+      <span class="section-head-title">Credit History</span>
+    </div>
+    <div id="credit-log">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No credits yet</div>
+        <div class="empty-sub">Profit credits you send will be logged here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ MAIL PAGE ══════════ -->
+  <div class="page" id="page-mail">
+    <div class="page-header">
+      <div class="page-title">Send Mail</div>
+      <div class="page-sub">Compose and send emails to your investors</div>
+    </div>
+
+    <!-- Quick Templates -->
+    <div class="section-head"><span class="section-head-title">Quick Templates</span></div>
+    <div class="template-grid">
+      <div class="template-card" onclick="loadTemplate('deposit_approved')">
+        <div class="template-icon">✅</div>
+        <div class="template-name">Deposit Approved</div>
+        <div class="template-desc">Notify investor of approval</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('deposit_rejected')">
+        <div class="template-icon">❌</div>
+        <div class="template-name">Deposit Rejected</div>
+        <div class="template-desc">Notify investor of rejection</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('withdrawal_approved')">
+        <div class="template-icon">💸</div>
+        <div class="template-name">Withdrawal Approved</div>
+        <div class="template-desc">Funds are on the way</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('withdrawal_rejected')">
+        <div class="template-icon">🚫</div>
+        <div class="template-name">Withdrawal Rejected</div>
+        <div class="template-desc">Withdrawal could not process</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('profit_credited')">
+        <div class="template-icon">💰</div>
+        <div class="template-name">Profit Credited</div>
+        <div class="template-desc">Profits added to account</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('upgrade_required')">
+        <div class="template-icon">⚠️</div>
+        <div class="template-name">Upgrade Required</div>
+        <div class="template-desc">Withdrawal locked message</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('welcome')">
+        <div class="template-icon">👋</div>
+        <div class="template-name">Welcome</div>
+        <div class="template-desc">Welcome new investor</div>
+      </div>
+      <div class="template-card" onclick="loadTemplate('custom')">
+        <div class="template-icon">✏️</div>
+        <div class="template-name">Custom Message</div>
+        <div class="template-desc">Write your own email</div>
+      </div>
+    </div>
+
+    <!-- Compose -->
+    <div class="mail-compose">
+      <div class="mail-compose-header">
+        <span style="font-size:1.2rem">✉️</span>
+        <span class="mail-compose-title">Compose Email</span>
+      </div>
+      <div class="mail-compose-body">
+
+        <!-- Recipients -->
+        <div class="mail-field">
+          <label class="mail-label">Send To</label>
+          <select class="mail-select" id="mail-recipient" onchange="updateRecipientPreview()">
+            <option value="all">📢 All Investors (Broadcast)</option>
+            <option value="" disabled>── Individual Users ──</option>
+          </select>
+          <div id="recipient-preview" style="margin-top:0.6rem;font-size:0.75rem;color:var(--muted)"></div>
+        </div>
+
+        <!-- Subject -->
+        <div class="mail-field">
+          <label class="mail-label">Subject</label>
+          <input class="mail-input" type="text" id="mail-subject" placeholder="e.g. Your deposit has been approved" />
+        </div>
+
+        <!-- Message -->
+        <div class="mail-field">
+          <label class="mail-label">Message</label>
+          <textarea class="mail-textarea" id="mail-body" placeholder="Write your message here..." oninput="updateMailChar()"></textarea>
+          <div class="mail-char"><span id="mail-char-count">0</span> characters</div>
+        </div>
+
+        <!-- Preview box -->
+        <div id="mail-preview-box" style="display:none;background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem">
+          <div style="font-size:0.7rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.6rem">Preview</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.7" id="mail-preview-text"></div>
+        </div>
+
+        <div class="mail-actions">
+          <button class="btn-send-all" id="mail-send-btn" onclick="sendMail()">
+            <span id="mail-btn-text">📨 Send Email</span>
+            <span class="mail-spinner"></span>
+          </button>
+          <button class="btn-send-one" onclick="previewMail()">👁 Preview</button>
+          <button class="btn-send-one" onclick="clearMail()" style="color:var(--red);border-color:rgba(248,113,113,0.2)">🗑 Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mail Log -->
+    <div class="section-head">
+      <span class="section-head-title">Mail History</span>
+      <span style="font-size:0.75rem;color:var(--muted)" id="mail-log-count">0 sent</span>
+    </div>
+    <div id="mail-log">
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No emails sent yet</div>
+        <div class="empty-sub">Your sent email history will appear here</div>
+      </div>
+    </div>
+  </div>
+  <!-- ══════════ MESSAGES PAGE ══════════ -->
+  <div class="page" id="page-messages">
+    <div class="page-header">
+      <div class="page-title">Contact Messages</div>
+      <div class="page-sub">Messages submitted by investors via the contact form</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterMessages('all',this)">All</button>
+      <button class="filter-tab" onclick="filterMessages('unread',this)">Unread</button>
+      <button class="filter-tab" onclick="filterMessages('read',this)">Read</button>
+      <button class="filter-tab" onclick="filterMessages('replied',this)">Replied</button>
+    </div>
+    <div id="messages-list">
+      <div class="empty-state"><div class="empty-icon">📩</div><div class="empty-title">No messages yet</div><div class="empty-sub">Contact form submissions will appear here</div></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bn-item active" id="bn-overview" onclick="showPage('overview'); setBN('overview')"><span class="bn-icon">📊</span><span class="bn-label">Overview</span></button>
+  <button class="bn-item" id="bn-deposits" onclick="showPage('deposits'); setBN('deposits')"><span class="bn-icon">⬇️</span><span class="bn-label">Deposits</span></button>
+  <button class="bn-item" id="bn-withdrawals" onclick="showPage('withdrawals'); setBN('withdrawals')"><span class="bn-icon">⬆️</span><span class="bn-label">Withdraw</span></button>
+  <button class="bn-item" id="bn-users" onclick="showPage('users'); setBN('users')"><span class="bn-icon">👥</span><span class="bn-label">Users</span></button>
+  <button class="bn-item" id="bn-profits" onclick="showPage('profits'); setBN('profits')"><span class="bn-icon">💰</span><span class="bn-label">Profits</span></button>
+  <button class="bn-item" id="bn-mail" onclick="showPage('mail'); setBN('mail')"><span class="bn-icon">✉️</span><span class="bn-label">Mail</span></button>
+</nav>
+
+<!-- CREDIT PROFIT MODAL -->
+<div class="modal-overlay" id="creditModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Credit Profit</div>
+      <button class="modal-close" onclick="closeModal('credit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="user-detail" id="credit-user-detail"></div>
+      <div class="modal-field">
+        <label>Profit Amount (USD)</label>
+        <input type="number" id="credit-amount" placeholder="e.g. 500" />
+      </div>
+      <div class="modal-field">
+        <label>Plan / Note</label>
+        <input type="text" id="credit-note" placeholder="e.g. Growth Plan — Month 1" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="closeModal('credit')">Cancel</button>
+        <button class="btn-modal-confirm" onclick="confirmCredit()">Credit Profit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW USER MODAL -->
+<div class="modal-overlay" id="viewUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">User Details</div>
+      <button class="modal-close" onclick="closeModal('viewUser')">✕</button>
+    </div>
+    <div class="modal-body" id="view-user-body"></div>
+  </div>
+</div>
+
+<!-- CONFIRM ACTION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="confirm-modal-body">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <div class="confirm-title" id="confirm-title">Are you sure?</div>
+      <div class="confirm-sub" id="confirm-sub">This action cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" onclick="closeModal('confirm')">Cancel</button>
+        <button class="btn-modal-confirm" id="confirm-action-btn" onclick="runConfirm()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STATE ══
+const state = {
+  deposits: [
+    { id: 'd1', user: 'John Doe', email: 'john@example.com', amount: 5000, method: 'Bank Transfer', date: 'May 20, 2026', status: 'pending' },
+    { id: 'd2', user: 'Sarah Kim', email: 'sarah@example.com', amount: 2500, method: 'USDT (TRC20)', date: 'May 21, 2026', status: 'pending' },
+    { id: 'd3', user: 'Mike Torres', email: 'mike@example.com', amount: 1000, method: 'Bitcoin', date: 'May 19, 2026', status: 'completed' },
+  ],
+  withdrawals: [
+    { id: 'w1', user: 'John Doe', email: 'john@example.com', amount: 800, method: 'Crypto', date: 'May 21, 2026', status: 'pending' },
+    { id: 'w2', user: 'Amara Bell', email: 'amara@example.com', amount: 500, method: 'Bank Transfer', date: 'May 20, 2026', status: 'pending' },
+  ],
+  users: [
+    { id: 'u1', name: 'John Doe', email: 'john@example.com', plan: 'Growth', balance: 5000, joined: 'May 1, 2026', status: 'active' },
+    { id: 'u2', name: 'Sarah Kim', email: 'sarah@example.com', plan: 'Starter', balance: 2500, joined: 'May 10, 2026', status: 'active' },
+    { id: 'u3', name: 'Mike Torres', email: 'mike@example.com', plan: 'Premium', balance: 1000, joined: 'Apr 28, 2026', status: 'active' },
+    { id: 'u4', name: 'Amara Bell', email: 'amara@example.com', plan: 'Starter', balance: 0, joined: 'May 15, 2026', status: 'blocked' },
+  ],
+  profits: [],
+  activity: [],
+  totalProfitsPaid: 0,
+  profitCount: 0
+};
+
+let confirmCallback = null;
+let creditUserId = null;
+let depFilter = 'all';
+let witFilter = 'all';
+
+// ══ FORMAT ══
+function fmt(n) { return '$' + parseFloat(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function initials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2); }
+
+// ══ SIDEBAR ══
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ══ PAGE ══
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  window.scrollTo(0, 0);
+  if (p === 'overview') renderOverview();
+  if (p === 'deposits') renderDeposits();
+  if (p === 'withdrawals') renderWithdrawals();
+  if (p === 'users') renderUsers();
+  if (p === 'profits') renderProfitUsers();
+}
+function setBN(p) {
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('bn-' + p).classList.add('active');
+}
+
+// ══ OVERVIEW ══
+function renderOverview() {
+  const totalDep = state.deposits.filter(d => d.status === 'completed').reduce((s, d) => s + d.amount, 0);
+  const totalWit = state.withdrawals.filter(w => w.status === 'completed').reduce((s, w) => s + w.amount, 0);
+  document.getElementById('ov-users').textContent = state.users.length;
+  document.getElementById('ov-users-sub').textContent = state.users.length + ' registered';
+  document.getElementById('ov-deposits').textContent = fmt(totalDep);
+  document.getElementById('ov-deposits-sub').textContent = state.deposits.filter(d => d.status === 'completed').length + ' approved';
+  document.getElementById('ov-withdrawals').textContent = fmt(totalWit);
+  document.getElementById('ov-withdrawals-sub').textContent = state.withdrawals.filter(w => w.status === 'completed').length + ' processed';
+  document.getElementById('ov-profits').textContent = fmt(state.totalProfitsPaid);
+  document.getElementById('ov-profits-sub').textContent = state.profitCount + ' credits sent';
+
+  // Pending
+  const pending = [
+    ...state.deposits.filter(d => d.status === 'pending').map(d => ({ ...d, type: 'deposit' })),
+    ...state.withdrawals.filter(w => w.status === 'pending').map(w => ({ ...w, type: 'withdrawal' }))
+  ];
+  const pendingEl = document.getElementById('pending-list');
+  if (!pending.length) {
+    pendingEl.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All clear!</div><div class="empty-sub">No pending requests</div></div>`;
+  } else {
+    pendingEl.innerHTML = `<div class="data-list">${pending.map(item => `
+      <div class="data-item">
+        <div class="data-avatar">${initials(item.user)}</div>
+        <div class="data-info">
+          <div class="data-name">${item.user}</div>
+          <div class="data-sub">${item.type === 'deposit' ? '⬇️ Deposit' : '⬆️ Withdrawal'} · ${item.method} · ${item.date}</div>
+        </div>
+        <div class="data-amount ${item.type === 'deposit' ? 'pos' : 'neg'}">${item.type === 'deposit' ? '+' : '-'}${fmt(item.amount)}</div>
+      </div>`).join('')}</div>`;
+  }
+
+  // Activity
+  const actEl = document.getElementById('recent-activity');
+  if (!state.activity.length) {
+    actEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No activity yet</div><div class="empty-sub">Approved transactions will appear here</div></div>`;
+  } else {
+    actEl.innerHTML = `<div class="data-list">${state.activity.slice(0, 6).map(a => `
+      <div class="data-item">
+        <div class="data-avatar">${initials(a.user)}</div>
+        <div class="data-info"><div class="data-name">${a.user}</div><div class="data-sub">${a.action} · ${a.date}</div></div>
+        <span class="badge badge-${a.badge}">${a.label}</span>
+      </div>`).join('')}</div>`;
+  }
+
+  // Badge counts
+  updateCounts();
+}
+
+function updateCounts() {
+  const depPending = state.deposits.filter(d => d.status === 'pending').length;
+  const witPending = state.withdrawals.filter(w => w.status === 'pending').length;
+  document.getElementById('dep-count').textContent = depPending;
+  document.getElementById('wit-count').textContent = witPending;
+  document.getElementById('dep-count').style.display = depPending ? 'inline' : 'none';
+  document.getElementById('wit-count').style.display = witPending ? 'inline' : 'none';
+}
+
+// ══ DEPOSITS ══
+function renderDeposits(filter) {
+  if (filter) depFilter = filter;
+  const items = state.deposits.filter(d => depFilter === 'all' || d.status === depFilter);
+  const el = document.getElementById('dep-list');
+  if (!items.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">⬇️</div><div class="empty-title">No deposits</div><div class="empty-sub">No ${depFilter === 'all' ? '' : depFilter + ' '}deposits found</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="data-list">${items.map(d => `
+    <div class="data-item" id="dep-item-${d.id}">
+      <div class="data-avatar">${initials(d.user)}</div>
+      <div class="data-info">
+        <div class="data-name">${d.user}</div>
+        <div class="data-sub">${d.method} · ${d.date}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+        <div class="data-amount pos">+${fmt(d.amount)}</div>
+        <span class="badge badge-${d.status}">${d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span>
+        ${d.status === 'pending' ? `<div class="data-actions"><button class="btn-approve" onclick="actionDeposit('${d.id}','approve')">Approve</button><button class="btn-reject" onclick="actionDeposit('${d.id}','reject')">Reject</button></div>` : ''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function filterList(type, filter, btn) {
+  btn.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (type === 'dep') renderDeposits(filter);
+  else renderWithdrawals(filter);
+}
+
+// ── EMAIL HELPER ──
+async function sendEmail(type, email, name, amount, method, reason='') {
+  try {
+    await fetch('https://nundhekeeteivwayjclk.supabase.co/functions/v1/send-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer sb_publishable_oMz7CuS5P1fcWzqUrtoawQ_FT5aOm0u'
+      },
+      body: JSON.stringify({ type, to: email, name, amount, method, reason })
+    });
+  } catch(e) { console.warn('Email send failed:', e); }
+}
+
+function actionDeposit(id, action) {
+  const d = state.deposits.find(x => x.id === id);
+  confirmCallback = async () => {
+    d.status = action === 'approve' ? 'completed' : 'rejected';
+    state.activity.unshift({ user: d.user, action: `Deposit ${action === 'approve' ? 'approved' : 'rejected'} · ${fmt(d.amount)}`, date: 'Just now', badge: action === 'approve' ? 'active' : 'rejected', label: action === 'approve' ? 'Approved' : 'Rejected' });
+
+    // Update Supabase
+    if (window.actionDepositDB) await window.actionDepositDB(id, action);
+
+    // Send email notification
+    await sendEmail(
+      action === 'approve' ? 'deposit_approved' : 'deposit_rejected',
+      d.email, d.user, d.amount, d.method
+    );
+
+    renderDeposits(); renderOverview(); closeModal('confirm');
+    showToast(action === 'approve' ? `✓ Deposit approved & investor notified` : `✗ Deposit rejected & investor notified`, action === 'approve' ? 'success' : 'error');
+  };
+  document.getElementById('confirm-icon').textContent = action === 'approve' ? '✅' : '❌';
+  document.getElementById('confirm-title').textContent = action === 'approve' ? 'Approve Deposit?' : 'Reject Deposit?';
+  document.getElementById('confirm-sub').textContent = `${action === 'approve' ? 'Approve' : 'Reject'} deposit of ${fmt(d.amount)} from ${d.user}?\n\nAn email will be sent to the investor.`;
+  document.getElementById('confirm-action-btn').style.background = action === 'approve' ? 'var(--green)' : 'var(--red)';
+  openModal('confirm');
+}
+
+// ══ WITHDRAWALS ══
+function renderWithdrawals(filter) {
+  if (filter) witFilter = filter;
+  const items = state.withdrawals.filter(w => witFilter === 'all' || w.status === witFilter);
+  const el = document.getElementById('wit-list');
+  if (!items.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">⬆️</div><div class="empty-title">No withdrawals</div><div class="empty-sub">No ${witFilter === 'all' ? '' : witFilter + ' '}withdrawals found</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="data-list">${items.map(w => `
+    <div class="data-item" id="wit-item-${w.id}">
+      <div class="data-avatar">${initials(w.user)}</div>
+      <div class="data-info">
+        <div class="data-name">${w.user}</div>
+        <div class="data-sub">${w.method} · ${w.date}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+        <div class="data-amount neg">-${fmt(w.amount)}</div>
+        <span class="badge badge-${w.status}">${w.status.charAt(0).toUpperCase()+w.status.slice(1)}</span>
+        ${w.status === 'pending' ? `<div class="data-actions"><button class="btn-approve" onclick="actionWithdrawal('${w.id}','approve')">Approve</button><button class="btn-reject" onclick="actionWithdrawal('${w.id}','reject')">Reject</button></div>` : ''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function actionWithdrawal(id, action) {
+  const w = state.withdrawals.find(x => x.id === id);
+  confirmCallback = async () => {
+    w.status = action === 'approve' ? 'completed' : 'rejected';
+    state.activity.unshift({ user: w.user, action: `Withdrawal ${action === 'approve' ? 'approved' : 'rejected'} · ${fmt(w.amount)}`, date: 'Just now', badge: action === 'approve' ? 'active' : 'rejected', label: action === 'approve' ? 'Processed' : 'Rejected' });
+
+    // Update Supabase
+    if (window.actionWithdrawalDB) await window.actionWithdrawalDB(id, action);
+
+    // Send email notification
+    await sendEmail(
+      action === 'approve' ? 'withdrawal_approved' : 'withdrawal_rejected',
+      w.email, w.user, w.amount, w.method
+    );
+
+    renderWithdrawals(); renderOverview(); closeModal('confirm');
+    showToast(action === 'approve' ? `✓ Withdrawal approved & investor notified` : `✗ Withdrawal rejected & investor notified`, action === 'approve' ? 'success' : 'error');
+  };
+  document.getElementById('confirm-icon').textContent = action === 'approve' ? '✅' : '❌';
+  document.getElementById('confirm-title').textContent = action === 'approve' ? 'Approve Withdrawal?' : 'Reject Withdrawal?';
+  document.getElementById('confirm-sub').textContent = `${action === 'approve' ? 'Approve' : 'Reject'} withdrawal of ${fmt(w.amount)} from ${w.user}?\n\nAn email will be sent to the investor.`;
+  document.getElementById('confirm-action-btn').style.background = action === 'approve' ? 'var(--green)' : 'var(--red)';
+  openModal('confirm');
+}
+
+// ══ USERS ══
+function renderUsers(query) {
+  let users = state.users;
+  if (query) users = users.filter(u => u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()));
+  const el = document.getElementById('users-list');
+  if (!users.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">No users found</div><div class="empty-sub">Try a different search</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="data-list">${users.map(u => `
+    <div class="data-item">
+      <div class="data-avatar">${initials(u.name)}</div>
+      <div class="data-info">
+        <div class="data-name">${u.name}</div>
+        <div class="data-sub">${u.email} · ${u.plan} Plan</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.35rem">
+        <div class="data-amount gold">${fmt(u.balance)}</div>
+        <span class="badge badge-${u.status}">${u.status.charAt(0).toUpperCase()+u.status.slice(1)}</span>
+        <div class="data-actions">
+          <button class="btn-view" onclick="viewUser('${u.id}')">View</button>
+          ${u.status === 'active' ? `<button class="btn-block" onclick="toggleUser('${u.id}','block')">Block</button>` : `<button class="btn-unblock" onclick="toggleUser('${u.id}','unblock')">Unblock</button>`}
+          <button onclick="unlockWithdrawal('${u.id}')" style="background:rgba(201,168,76,0.1);border:1px solid var(--border);color:var(--gold);padding:0.3rem 0.7rem;border-radius:5px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:inherit" title="Unlock withdrawals for this user">🔓 Unlock</button>
+          <button class="btn-delete" onclick="deleteUser('${u.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function searchUsers(q) { renderUsers(q); }
+
+function viewUser(id) {
+  const u = state.users.find(x => x.id === id);
+  document.getElementById('view-user-body').innerHTML = `
+    <div style="text-align:center;margin-bottom:1.2rem">
+      <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--black);margin:0 auto 0.6rem">${initials(u.name)}</div>
+      <div style="font-size:1rem;font-weight:600;color:var(--white)">${u.name}</div>
+      <div style="font-size:0.8rem;color:var(--muted)">${u.email}</div>
+    </div>
+    <div class="user-detail">
+      <div class="user-detail-row"><span class="user-detail-label">Plan</span><span class="user-detail-val">${u.plan}</span></div>
+      <div class="user-detail-row"><span class="user-detail-label">Balance</span><span class="user-detail-val" style="color:var(--gold)">${fmt(u.balance)}</span></div>
+      <div class="user-detail-row"><span class="user-detail-label">Joined</span><span class="user-detail-val">${u.joined}</span></div>
+      <div class="user-detail-row"><span class="user-detail-label">Status</span><span class="user-detail-val" style="color:${u.status==='active'?'var(--green)':'var(--red)'}">${u.status.charAt(0).toUpperCase()+u.status.slice(1)}</span></div>
+    </div>
+    <button class="btn-modal-confirm" onclick="closeModal('viewUser')">Close</button>`;
+  openModal('viewUser');
+}
+
+function toggleUser(id, action) {
+  const u = state.users.find(x => x.id === id);
+  confirmCallback = () => {
+    u.status = action === 'block' ? 'blocked' : 'active';
+    renderUsers(document.getElementById('user-search').value);
+    closeModal('confirm');
+    showToast(`${u.name} has been ${action === 'block' ? 'blocked' : 'unblocked'}`, action === 'block' ? 'error' : 'success');
+  };
+  document.getElementById('confirm-icon').textContent = action === 'block' ? '🚫' : '✅';
+  document.getElementById('confirm-title').textContent = action === 'block' ? 'Block User?' : 'Unblock User?';
+  document.getElementById('confirm-sub').textContent = `Are you sure you want to ${action} ${u.name}?`;
+  document.getElementById('confirm-action-btn').style.background = action === 'block' ? 'var(--red)' : 'var(--green)';
+  openModal('confirm');
+}
+
+function unlockWithdrawal(id) {
+  const u = state.users.find(x => x.id === id);
+  confirmCallback = async () => {
+    // Update in Supabase
+    // fixed
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    await sb.from('profiles').update({ withdrawal_unlocked: true }).eq('id', id);
+    closeModal('confirm');
+    showToast(`✓ Withdrawals unlocked for ${u.name}`, 'success');
+  };
+  document.getElementById('confirm-icon').textContent = '🔓';
+  document.getElementById('confirm-title').textContent = 'Unlock Withdrawals?';
+  document.getElementById('confirm-sub').textContent = `Allow ${u.name} to make withdrawals? This confirms their account upgrade is complete.`;
+  document.getElementById('confirm-action-btn').style.background = 'var(--green)';
+  openModal('confirm');
+}
+
+function deleteUser(id) {
+  const u = state.users.find(x => x.id === id);
+  confirmCallback = () => {
+    state.users = state.users.filter(x => x.id !== id);
+    renderUsers(document.getElementById('user-search').value);
+    renderOverview();
+    closeModal('confirm');
+    showToast(`${u.name} has been deleted`, 'error');
+  };
+  document.getElementById('confirm-icon').textContent = '🗑️';
+  document.getElementById('confirm-title').textContent = 'Delete User?';
+  document.getElementById('confirm-sub').textContent = `Permanently delete ${u.name}? This cannot be undone.`;
+  document.getElementById('confirm-action-btn').style.background = 'var(--red)';
+  openModal('confirm');
+}
+
+// ══ PROFITS ══
+function renderProfitUsers(query) {
+  let users = state.users.filter(u => u.status === 'active');
+  if (query) users = users.filter(u => u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()));
+  const el = document.getElementById('profit-users-list');
+  if (!users.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">No active investors</div><div class="empty-sub">Active investors will appear here</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="data-list">${users.map(u => `
+    <div class="data-item">
+      <div class="data-avatar">${initials(u.name)}</div>
+      <div class="data-info">
+        <div class="data-name">${u.name}</div>
+        <div class="data-sub">${u.plan} Plan · Balance: ${fmt(u.balance)}</div>
+      </div>
+      <button class="btn-credit" onclick="openCreditModal('${u.id}')">+ Credit</button>
+    </div>`).join('')}</div>`;
+
+  // Credit log
+  const logEl = document.getElementById('credit-log');
+  if (!state.profits.length) {
+    logEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No credits yet</div><div class="empty-sub">Profit credits will be logged here</div></div>`;
+  } else {
+    logEl.innerHTML = `<div class="data-list">${state.profits.map(p => `
+      <div class="data-item">
+        <div class="data-avatar">${initials(p.user)}</div>
+        <div class="data-info"><div class="data-name">${p.user}</div><div class="data-sub">${p.note} · ${p.date}</div></div>
+        <div class="data-amount pos">+${fmt(p.amount)}</div>
+      </div>`).join('')}</div>`;
+  }
+}
+
+function searchProfitUsers(q) { renderProfitUsers(q); }
+
+function openCreditModal(uid) {
+  creditUserId = uid;
+  const u = state.users.find(x => x.id === uid);
+  document.getElementById('credit-user-detail').innerHTML = `
+    <div class="user-detail-row"><span class="user-detail-label">Investor</span><span class="user-detail-val">${u.name}</span></div>
+    <div class="user-detail-row"><span class="user-detail-label">Current Balance</span><span class="user-detail-val" style="color:var(--gold)">${fmt(u.balance)}</span></div>
+    <div class="user-detail-row"><span class="user-detail-label">Plan</span><span class="user-detail-val">${u.plan}</span></div>`;
+  document.getElementById('credit-amount').value = '';
+  document.getElementById('credit-note').value = '';
+  openModal('credit');
+}
+
+function confirmCredit() {
+  const amt = parseFloat(document.getElementById('credit-amount').value);
+  const note = document.getElementById('credit-note').value || 'Manual credit';
+  if (!amt || amt <= 0) { showToast('Enter a valid profit amount.', 'error'); return; }
+  const u = state.users.find(x => x.id === creditUserId);
+  u.balance += amt;
+  state.totalProfitsPaid += amt;
+  state.profitCount++;
+  const now = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  state.profits.unshift({ user: u.name, amount: amt, note, date: now });
+  state.activity.unshift({ user: u.name, action: `Profit credited · ${note}`, date: 'Just now', badge: 'completed', label: fmt(amt) });
+  renderProfitUsers(document.getElementById('profit-search').value);
+  renderOverview();
+  closeModal('credit');
+  showToast(`✓ ${fmt(amt)} profit credited to ${u.name}`, 'success');
+}
+
+// ══ MODALS ══
+function openModal(id) { document.getElementById(id + 'Modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id + 'Modal').classList.remove('open'); }
+function runConfirm() { if (confirmCallback) confirmCallback(); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══ TOAST ══
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════
+// ADMIN GATE — Email + Password + PIN
+// ══════════════════════════════════════════
+
+// ⚠️ CHANGE THESE BEFORE GOING LIVE
+const ADMIN_EMAIL    = 'oyeladetowobola@gmail.com';   // ← your admin email
+const ADMIN_PASSWORD = 'AURUMX.admin';       // ← your admin password
+const ADMIN_PIN      = '342651';             // ← your 6-digit PIN
+
+const SESSION_KEY  = 'aurumx_admin_auth';
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS   = 5 * 60 * 1000; // 5 minutes
+
+let pinEntry   = '';
+let pinAttempts = parseInt(sessionStorage.getItem('pin_attempts') || '0');
+let lockoutUntil = parseInt(sessionStorage.getItem('lockout_until') || '0');
+let lockTimer  = null;
+
+// Check if already authenticated this session
+function checkGateSession() {
+  const auth = sessionStorage.getItem(SESSION_KEY);
+  if (auth === 'granted') {
+    document.getElementById('adminGate').classList.add('hidden');
+    loadAdminData();
+  } else {
+    checkLockout();
+  }
+}
+
+function checkLockout() {
+  if (Date.now() < lockoutUntil) {
+    goGateStep(3);
+    startLockTimer();
+  }
+}
+
+function goGateStep(n) {
+  document.querySelectorAll('.gate-step').forEach((s,i) => s.classList.toggle('active', i === n-1));
+  const titles = ['Admin Login', 'Enter PIN', 'Access Locked'];
+  const subs   = ['Sign in with your admin credentials', 'Enter your 6-digit security PIN', ''];
+  document.getElementById('gate-title').textContent = titles[n-1];
+  document.getElementById('gate-sub').textContent   = subs[n-1];
+  document.getElementById('gate-error').classList.remove('show');
+  pinEntry = ''; updatePinDots();
+}
+
+function showGateError(msg) {
+  const el = document.getElementById('gate-error');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function toggleGatePw() {
+  const inp = document.getElementById('gate-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// STEP 1 — Email + Password
+async function submitGateLogin() {
+  const email = document.getElementById('gate-email').value.trim().toLowerCase();
+  const pw    = document.getElementById('gate-password').value;
+
+  if (!email || !pw) { showGateError('Please enter your email and password.'); return; }
+
+  const btn = document.getElementById('gate-login-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  // Simulate secure check (replace with Supabase auth call if preferred)
+  await new Promise(r => setTimeout(r, 900));
+
+  btn.classList.remove('loading'); btn.disabled = false;
+
+  if (email !== ADMIN_EMAIL.toLowerCase() || pw !== ADMIN_PASSWORD) {
+    showGateError('Invalid email or password. Access denied.');
+    // shake animation
+    document.querySelector('.gate-box').style.animation = 'none';
+    document.querySelector('.gate-box').offsetHeight;
+    document.querySelector('.gate-box').style.animation = 'gateShake 0.4s ease';
+    return;
+  }
+
+  // Correct — go to PIN step
+  goGateStep(2);
+}
+
+// STEP 2 — PIN pad
+function pinPress(digit) {
+  if (pinEntry.length >= 6) return;
+  pinEntry += digit;
+  updatePinDots();
+  if (pinEntry.length === 6) verifyPin();
+}
+
+function pinDelete() {
+  pinEntry = pinEntry.slice(0, -1);
+  updatePinDots();
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 6; i++) {
+    document.getElementById('pd' + i).classList.toggle('filled', i < pinEntry.length);
+  }
+}
+
+function verifyPin() {
+  if (pinEntry === ADMIN_PIN) {
+    // ✅ Access granted
+    sessionStorage.setItem(SESSION_KEY, 'granted');
+    sessionStorage.setItem('pin_attempts', '0');
+    pinAttempts = 0;
+    document.getElementById('adminGate').style.transition = 'opacity 0.4s';
+    document.getElementById('adminGate').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('adminGate').classList.add('hidden');
+      loadAdminData();
+      showToast('✓ Welcome back, Admin!', 'success');
+    }, 400);
+  } else {
+    // ❌ Wrong PIN
+    pinAttempts++;
+    sessionStorage.setItem('pin_attempts', pinAttempts);
+    pinEntry = ''; updatePinDots();
+
+    const remaining = MAX_ATTEMPTS - pinAttempts;
+    if (remaining <= 0) {
+      // Lockout
+      const until = Date.now() + LOCKOUT_MS;
+      sessionStorage.setItem('lockout_until', until);
+      lockoutUntil = until;
+      goGateStep(3);
+      startLockTimer();
+    } else {
+      showGateError(`Wrong PIN. ${remaining} attempt${remaining===1?'':'s'} remaining.`);
+      document.getElementById('attempts-label').innerHTML = `<span>${remaining}</span> attempt${remaining===1?'':'s'} remaining`;
+      // Shake dots
+      document.querySelector('.pin-dots').style.animation = 'none';
+      document.querySelector('.pin-dots').offsetHeight;
+      document.querySelector('.pin-dots').style.animation = 'gateShake 0.4s ease';
+    }
+  }
+}
+
+function startLockTimer() {
+  if (lockTimer) clearInterval(lockTimer);
+  lockTimer = setInterval(() => {
+    const remaining = Math.max(0, lockoutUntil - Date.now());
+    const m = Math.floor(remaining / 60000);
+    const s = Math.floor((remaining % 60000) / 1000);
+    const el = document.getElementById('lockdown-timer');
+    if (el) el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (remaining <= 0) {
+      clearInterval(lockTimer);
+      pinAttempts = 0;
+      sessionStorage.setItem('pin_attempts', '0');
+      sessionStorage.removeItem('lockout_until');
+      goGateStep(1);
+    }
+  }, 1000);
+}
+
+// Keyboard support for PIN
+document.addEventListener('keydown', e => {
+  const step2 = document.getElementById('gate-step2');
+  if (!step2.classList.contains('active')) return;
+  if (e.key >= '0' && e.key <= '9') pinPress(e.key);
+  if (e.key === 'Backspace') pinDelete();
+});
+
+// CSS shake animation
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = `
+  @keyframes gateShake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)}
+    60%{transform:translateX(-5px)}
+    80%{transform:translateX(5px)}
+  }
+`;
+document.head.appendChild(shakeStyle);
+
+// ══ MAIL SYSTEM ══
+const mailLog = [];
+
+const TEMPLATES = {
+  deposit_approved: {
+    subject: '✅ Your Deposit Has Been Approved — AURUMX',
+    body: `Dear [Name],\n\nGreat news! Your recent deposit has been verified and successfully credited to your AURUMX account.\n\nYour balance has been updated and you can now activate an investment plan to start earning returns.\n\nIf you have any questions, please don't hesitate to contact our support team.\n\nBest regards,\nAURUMX Support Team`
+  },
+  deposit_rejected: {
+    subject: '❌ Your Deposit Could Not Be Verified — AURUMX',
+    body: `Dear [Name],\n\nUnfortunately, we were unable to verify your recent deposit to your AURUMX account.\n\nThis may be due to an incorrect payment reference, insufficient proof of payment, or a failed transaction.\n\nPlease contact our support team with your transaction ID and payment proof so we can assist you.\n\nBest regards,\nAURUMX Support Team`
+  },
+  withdrawal_approved: {
+    subject: '✅ Your Withdrawal Has Been Approved — AURUMX',
+    body: `Dear [Name],\n\nYour withdrawal request has been approved and is now being processed.\n\nFunds will be sent to your registered payment details within 1–3 business days depending on your chosen method.\n\nThank you for investing with AURUMX.\n\nBest regards,\nAURUMX Support Team`
+  },
+  withdrawal_rejected: {
+    subject: '❌ Your Withdrawal Request Was Rejected — AURUMX',
+    body: `Dear [Name],\n\nWe regret to inform you that your recent withdrawal request could not be processed at this time.\n\nThis may be due to insufficient balance, unverified account details, or a pending account review.\n\nPlease contact our support team for further assistance.\n\nBest regards,\nAURUMX Support Team`
+  },
+  profit_credited: {
+    subject: '💰 Profit Has Been Credited to Your Account — AURUMX',
+    body: `Dear [Name],\n\nExcellent news! A profit credit has been added to your AURUMX investment account.\n\nYou can view your updated balance and earnings by logging into your dashboard.\n\nThank you for trusting AURUMX with your investments.\n\nBest regards,\nAURUMX Support Team`
+  },
+  upgrade_required: {
+    subject: '⚠️ Account Upgrade Required to Process Withdrawals — AURUMX',
+    body: `Dear [Name],\n\nWe noticed you attempted to make a withdrawal from your AURUMX account.\n\nBefore withdrawals can be processed, your account requires a one-time tier upgrade to comply with our investment platform policies and to protect your funds.\n\nTo complete your account upgrade, please contact our support team via Live Chat or email at support@aurumx.com.\n\nOnce upgraded, your withdrawals will be unlocked immediately.\n\nBest regards,\nAURUMX Support Team`
+  },
+  welcome: {
+    subject: '👋 Welcome to AURUMX — Your Investment Journey Starts Here',
+    body: `Dear [Name],\n\nWelcome to AURUMX! We're thrilled to have you join our growing community of investors.\n\nYour account is now active and ready to use. Here's what you can do to get started:\n\n1. Make your first deposit\n2. Choose an investment plan\n3. Sit back and watch your money grow\n\nIf you have any questions, our support team is available 24/7 via Live Chat.\n\nBest regards,\nAURUMX Support Team`
+  },
+  custom: { subject: '', body: '' }
+};
+
+function loadTemplate(key) {
+  const t = TEMPLATES[key];
+  document.getElementById('mail-subject').value = t.subject;
+  document.getElementById('mail-body').value = t.body;
+  updateMailChar();
+  // Scroll to compose
+  document.querySelector('.mail-compose').scrollIntoView({ behavior: 'smooth' });
+  showToast('✓ Template loaded', 'success');
+}
+
+function updateMailChar() {
+  const len = document.getElementById('mail-body').value.length;
+  document.getElementById('mail-char-count').textContent = len;
+}
+
+function updateRecipientPreview() {
+  const val = document.getElementById('mail-recipient').value;
+  const el = document.getElementById('recipient-preview');
+  if (val === 'all') {
+    el.innerHTML = `<span style="color:var(--gold)">📢 Broadcast to all ${state.users.length} investor${state.users.length===1?'':'s'}</span>`;
+  } else {
+    const u = state.users.find(x => x.id === val);
+    el.innerHTML = u ? `<span style="color:var(--text)">→ ${u.name} (${u.email})</span>` : '';
+  }
+}
+
+function populateMailRecipients() {
+  const sel = document.getElementById('mail-recipient');
+  // Clear old user options (keep first 2)
+  while (sel.options.length > 2) sel.remove(2);
+  state.users.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u.id;
+    opt.textContent = `👤 ${u.name} — ${u.email}`;
+    sel.appendChild(opt);
+  });
+  updateRecipientPreview();
+}
+
+function previewMail() {
+  const body = document.getElementById('mail-body').value.trim();
+  const box = document.getElementById('mail-preview-box');
+  const txt = document.getElementById('mail-preview-text');
+  if (!body) { showToast('Write a message first.', 'error'); return; }
+  txt.textContent = body;
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+function clearMail() {
+  document.getElementById('mail-subject').value = '';
+  document.getElementById('mail-body').value = '';
+  document.getElementById('mail-char-count').textContent = '0';
+  document.getElementById('mail-preview-box').style.display = 'none';
+}
+
+async function sendMail() {
+  const recipientVal = document.getElementById('mail-recipient').value;
+  const subject = document.getElementById('mail-subject').value.trim();
+  const body = document.getElementById('mail-body').value.trim();
+
+  if (!subject) { showToast('Please enter a subject.', 'error'); return; }
+  if (!body) { showToast('Please write a message.', 'error'); return; }
+
+  const btn = document.getElementById('mail-send-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+  document.getElementById('mail-btn-text').textContent = 'Sending...';
+
+  const isBroadcast = recipientVal === 'all';
+  const recipients = isBroadcast ? state.users : state.users.filter(u => u.id === recipientVal);
+
+  if (recipients.length === 0) {
+    showToast('No recipients found.', 'error');
+    btn.classList.remove('loading'); btn.disabled = false;
+    document.getElementById('mail-btn-text').textContent = '📨 Send Email';
+    return;
+  }
+
+  // Simulate sending (replace with real EmailJS or SMTP call)
+  await new Promise(r => setTimeout(r, 1200));
+
+  // Log it
+  const now = new Date();
+  const entry = {
+    subject,
+    body,
+    recipients: isBroadcast ? 'All Investors' : recipients[0].name,
+    emails: isBroadcast ? recipients.map(u => u.email) : [recipients[0].email],
+    count: recipients.length,
+    isBroadcast,
+    time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+    date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  };
+  mailLog.unshift(entry);
+  renderMailLog();
+
+  btn.classList.remove('loading'); btn.disabled = false;
+  document.getElementById('mail-btn-text').textContent = '📨 Send Email';
+  document.getElementById('mail-preview-box').style.display = 'none';
+
+  showToast(`✓ Email sent to ${isBroadcast ? 'all ' + recipients.length + ' investors' : recipients[0].name}!`, 'success');
+}
+
+function renderMailLog() {
+  const el = document.getElementById('mail-log');
+  const count = document.getElementById('mail-log-count');
+  count.textContent = mailLog.length + ' sent';
+
+  if (!mailLog.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No emails sent yet</div><div class="empty-sub">Your sent email history will appear here</div></div>`;
+    return;
+  }
+
+  el.innerHTML = mailLog.map((m, i) => `
+    <div class="mail-log-item">
+      <div class="mail-log-top">
+        <div class="mail-log-subject">${m.subject}</div>
+        <div class="mail-log-time">${m.date} · ${m.time}</div>
+      </div>
+      <div class="mail-log-meta">To: ${m.recipients} ${m.isBroadcast ? '(' + m.count + ' users)' : '· ' + m.emails[0]}</div>
+      <div class="mail-log-preview">${m.body.slice(0, 120)}${m.body.length > 120 ? '...' : ''}</div>
+      <div style="margin-top:0.5rem;display:flex;gap:0.4rem">
+        <span class="sent-badge">✓ Sent</span>
+        ${m.isBroadcast ? '<span class="broadcast-badge">📢 Broadcast</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+// ══ CONTACT MESSAGES ══
+let allMessages = [];
+let msgFilter = 'all';
+
+function renderMessages(msgs, filter) {
+  if (msgs) allMessages = msgs;
+  if (filter) msgFilter = filter;
+  const items = msgFilter === 'all' ? allMessages : allMessages.filter(m => m.status === msgFilter);
+  const el = document.getElementById('messages-list');
+  if (!el) return;
+  if (!items.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">📩</div><div class="empty-title">No ${msgFilter === 'all' ? '' : msgFilter + ' '}messages</div><div class="empty-sub">Contact form submissions appear here</div></div>`; return; }
+  el.innerHTML = `<div class="data-list">${items.map(m => `
+    <div class="data-item" style="${m.status==='unread'?'border-left:2px solid var(--gold)':''}">
+      <div class="data-avatar">${(m.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}</div>
+      <div class="data-info" style="flex:1;min-width:0">
+        <div class="data-name" style="display:flex;align-items:center;gap:0.5rem">${m.name||'Unknown'} ${m.status==='unread'?'<span style="font-size:0.62rem;background:rgba(201,168,76,0.15);color:var(--gold);padding:0.1rem 0.4rem;border-radius:10px">NEW</span>':''}</div>
+        <div class="data-sub">${m.email} · ${m.department||'General'} · ${new Date(m.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+        <div style="font-size:0.8rem;font-weight:500;color:var(--text);margin-top:0.2rem">${m.subject}</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">${m.message}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:flex-end">
+        <span class="badge badge-${m.status==='unread'?'pending':m.status==='replied'?'active':'completed'}">${m.status}</span>
+        <button class="btn-view" onclick="viewMessage('${m.id}')">View</button>
+        ${m.status==='unread'?`<button class="btn-approve" onclick="markMessage('${m.id}','read')">Mark Read</button>`:''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function filterMessages(filter, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMessages(null, filter);
+}
+
+function viewMessage(id) {
+  const m = allMessages.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('view-user-body').innerHTML = `
+    <div style="margin-bottom:1rem">
+      <div style="font-size:0.72rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.6rem">From</div>
+      <div style="font-size:0.9rem;font-weight:600;color:var(--white)">${m.name}</div>
+      <div style="font-size:0.8rem;color:var(--muted)">${m.email} ${m.phone?'· '+m.phone:''}</div>
+    </div>
+    <div class="user-detail" style="background:var(--dark3);border-radius:8px;padding:1rem;margin-bottom:1rem">
+      <div class="user-detail-row"><span class="user-detail-label">Department</span><span class="user-detail-val">${m.department||'General'}</span></div>
+      <div class="user-detail-row"><span class="user-detail-label">Subject</span><span class="user-detail-val">${m.subject}</span></div>
+      <div class="user-detail-row" style="border:none"><span class="user-detail-label">Date</span><span class="user-detail-val">${new Date(m.created_at).toLocaleDateString()}</span></div>
+    </div>
+    <div style="font-size:0.72rem;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem">Message</div>
+    <div style="background:var(--dark3);border-radius:8px;padding:1rem;font-size:0.84rem;color:var(--text);line-height:1.7;margin-bottom:1.2rem">${m.message}</div>
+    <div style="display:flex;gap:0.6rem">
+      <button class="btn-modal-confirm" onclick="markMessage('${m.id}','replied');closeModal('viewUser')">Mark as Replied</button>
+      <button class="btn-modal-cancel" onclick="closeModal('viewUser')">Close</button>
+    </div>`;
+  openModal('viewUser');
+}
+
+async function markMessage(id, status) {
+  // fixed
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  await sb.from('contact_messages').update({ status }).eq('id', id);
+  const m = allMessages.find(x => x.id === id);
+  if (m) m.status = status;
+  renderMessages(null, msgFilter);
+  showToast(`✓ Message marked as ${status}`, 'success');
+}
+
+// ══ SUPABASE SETUP ══
+const SUPABASE_URL = 'https://nundhekeeteivwayjclk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_oMz7CuS5P1fcWzqUrtoawQ_FT5aOm0u';
+
+async function loadAdminData() {
+  // fixed
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const [deps, wits, users, profits, messages] = await Promise.all([
+    sb.from('deposits').select('*').order('created_at', { ascending: false }),
+    sb.from('withdrawals').select('*').order('created_at', { ascending: false }),
+    sb.from('profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('profit_credits').select('*').order('created_at', { ascending: false }),
+    sb.from('contact_messages').select('*').order('created_at', { ascending: false })
+  ]);
+
+  if (deps.data) state.deposits = deps.data.map(d => ({ id: d.id, user: d.user_name||d.user_email, email: d.user_email, amount: d.amount, method: d.method, date: new Date(d.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), status: d.status }));
+  if (wits.data) state.withdrawals = wits.data.map(w => ({ id: w.id, user: w.user_name||w.user_email, email: w.user_email, amount: w.amount, method: w.method, date: new Date(w.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), status: w.status }));
+  if (users.data) state.users = users.data.map(u => ({ id: u.id, name: u.full_name||u.email, email: u.email, plan: u.plan||'None', balance: u.balance||0, joined: new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), status: u.status||'active' }));
+  if (profits.data) {
+    state.profits = profits.data.map(p => ({ user: p.user_name, amount: p.amount, note: p.note, date: new Date(p.created_at).toLocaleDateString() }));
+    state.totalProfitsPaid = profits.data.reduce((s,p)=>s+(p.amount||0),0);
+    state.profitCount = profits.data.length;
+  }
+
+  // Wire approve/reject to also update Supabase
+  const origActionDep = window.actionDeposit;
+  window.actionDepositDB = async function(id, action) {
+    await sb.from('deposits').update({ status: action === 'approve' ? 'completed' : 'rejected' }).eq('id', id);
+    if (action === 'approve') {
+      const dep = state.deposits.find(d => d.id === id);
+      if (dep) {
+        const { data: prof } = await sb.from('profiles').select('balance').eq('id', (await sb.from('deposits').select('user_id').eq('id',id).single()).data?.user_id).single();
+        if (prof) await sb.from('profiles').update({ balance: (prof.balance||0) + dep.amount }).eq('id', (await sb.from('deposits').select('user_id').eq('id',id).single()).data?.user_id);
+      }
+    }
+  };
+
+  window.actionWithdrawalDB = async function(id, action) {
+    await sb.from('withdrawals').update({ status: action === 'approve' ? 'completed' : 'rejected' }).eq('id', id);
+  };
+
+  window.creditProfitDB = async function(userId, amount, note) {
+    await sb.from('profit_credits').insert({ user_id: userId, user_name: state.users.find(u=>u.id===userId)?.name, amount, note });
+    const { data: prof } = await sb.from('profiles').select('profit, balance').eq('id', userId).single();
+    if (prof) await sb.from('profiles').update({ profit: (prof.profit||0) + amount, balance: (prof.balance||0) + amount }).eq('id', userId);
+  };
+
+  renderOverview(); renderDeposits(); renderWithdrawals(); updateCounts();
+  populateMailRecipients();
+
+  // Load contact messages
+  if (messages?.data) {
+    const unread = messages.data.filter(m => m.status === 'unread').length;
+    const msgCount = document.getElementById('msg-count');
+    if (msgCount && unread > 0) { msgCount.textContent = unread; msgCount.style.display = 'inline'; }
+    renderMessages(messages.data, 'all');
+  }
+}
+
+// ══ INIT ══
+// Always show gate first — gate calls loadAdminData() only after auth passes
+checkGateSession();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</body>
+</html>

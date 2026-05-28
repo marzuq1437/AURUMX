@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AURUMX — Contact Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E4C97E; --gold-dark: #9A7A2E;
+    --black: #0A0A0A; --dark: #111111; --dark2: #181818; --dark3: #222222; --dark4: #2a2a2a;
+    --border: rgba(201,168,76,0.15); --border2: rgba(255,255,255,0.06);
+    --text: #E8E8E0; --muted: #888880; --white: #F5F3EE;
+    --green: #4ade80; --red: #f87171;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* ── BG ── */
+  .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(ellipse 70% 50% at 20% 30%, rgba(201,168,76,0.05) 0%, transparent 70%), radial-gradient(ellipse 50% 60% at 80% 70%, rgba(201,168,76,0.04) 0%, transparent 70%); }
+
+  /* ── NAV ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 68px; background: rgba(10,10,10,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--gold); text-decoration: none; letter-spacing: 0.08em; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.86rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-actions { display: flex; gap: 0.7rem; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.45rem 1.1rem; border-radius: 4px; font-size: 0.83rem; cursor: pointer; font-family: inherit; transition: border-color 0.2s, color 0.2s; text-decoration: none; }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold { background: var(--gold); color: var(--black); border: none; padding: 0.45rem 1.3rem; border-radius: 4px; font-size: 0.83rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.2s; text-decoration: none; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .mobile-menu-btn { display: none; background: none; border: 1px solid var(--border); color: var(--text); padding: 0.35rem 0.6rem; border-radius: 4px; font-size: 1rem; cursor: pointer; }
+  .mobile-nav { display: none; position: fixed; top: 68px; left: 0; right: 0; z-index: 99; background: rgba(10,10,10,0.97); border-bottom: 1px solid var(--border); padding: 1.2rem 1.5rem; flex-direction: column; gap: 1rem; }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { color: var(--text); text-decoration: none; font-size: 0.95rem; }
+
+  /* ── HERO ── */
+  .hero { padding: 130px 2rem 4rem; text-align: center; position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; padding: 0.35rem 1rem; border-radius: 20px; margin-bottom: 1.2rem; }
+  .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; color: var(--white); margin-bottom: 0.8rem; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); font-size: 0.95rem; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+  /* ── CONTACT INFO CARDS ── */
+  .info-strip { padding: 0 2rem 3rem; position: relative; z-index: 1; }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 900px; margin: 0 auto; }
+  .info-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; text-align: center; position: relative; overflow: hidden; transition: border-color 0.2s; }
+  .info-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .info-card:hover { border-color: rgba(201,168,76,0.35); }
+  .info-icon { font-size: 1.6rem; margin-bottom: 0.7rem; }
+  .info-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.3rem; }
+  .info-value { font-size: 0.88rem; color: var(--text); font-weight: 500; }
+  .info-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── MAIN SECTION ── */
+  .main-section { padding: 0 2rem 5rem; position: relative; z-index: 1; }
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1100px; margin: 0 auto; }
+
+  /* ── FORM CARD ── */
+  .form-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; position: relative; }
+  .form-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .form-header { padding: 1.8rem 2rem 1.4rem; border-bottom: 1px solid var(--border); }
+  .form-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 0.2rem; }
+  .form-sub { font-size: 0.8rem; color: var(--muted); }
+  .form-body { padding: 1.6rem 2rem 2rem; }
+  .form-row { margin-bottom: 1.1rem; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.1rem; }
+  .form-label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted); margin-bottom: 0.4rem; letter-spacing: 0.04em; }
+  .form-label span { color: var(--gold); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--dark3); border: 1px solid var(--border2);
+    border-radius: 7px; padding: 0.75rem 1rem; font-size: 0.86rem;
+    color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: rgba(201,168,76,0.5); }
+  .form-input::placeholder, .form-textarea::placeholder { color: #555; }
+  .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; cursor: pointer; }
+  .form-select option { background: var(--dark3); color: var(--text); }
+  .form-textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+  .char-count { font-size: 0.7rem; color: var(--muted); text-align: right; margin-top: 0.3rem; }
+
+  /* Department color pills */
+  .dept-wrap { position: relative; }
+  .dept-tag { position: absolute; right: 2.6rem; top: 50%; transform: translateY(-50%); font-size: 0.68rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 20px; pointer-events: none; }
+  .dept-support { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .dept-investments { background: rgba(201,168,76,0.15); color: var(--gold); }
+  .dept-withdrawals { background: rgba(74,222,128,0.15); color: var(--green); }
+  .dept-general { background: rgba(136,136,128,0.15); color: var(--muted); }
+
+  .submit-btn { width: 100%; background: var(--gold); color: var(--black); border: none; padding: 0.9rem; border-radius: 7px; font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; position: relative; overflow: hidden; margin-top: 0.4rem; }
+  .submit-btn:hover { background: var(--gold-light); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.3); border-top-color: var(--black); border-radius: 50%; animation: spin 0.6s linear infinite; display: none; }
+  .submit-btn.loading .spinner { display: block; }
+  .submit-btn.loading .btn-text { opacity: 0.7; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Success state */
+  .success-state { display: none; text-align: center; padding: 3rem 2rem; }
+  .success-state.show { display: block; }
+  .success-icon-wrap { width: 64px; height: 64px; border-radius: 50%; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.2rem; }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+  .success-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.6rem; }
+
+  /* ── FAQ SIDE ── */
+  .faq-side { display: flex; flex-direction: column; gap: 0; }
+  .faq-side-header { margin-bottom: 1.4rem; }
+  .faq-section-label { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; font-weight: 500; margin-bottom: 0.4rem; }
+  .faq-side-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+  .faq-side-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  .faq-item { border-bottom: 1px solid var(--border); overflow: hidden; }
+  .faq-q { width: 100%; background: none; border: none; text-align: left; padding: 1.1rem 0; font-family: inherit; font-size: 0.9rem; font-weight: 500; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: color 0.2s; }
+  .faq-q:hover { color: var(--gold); }
+  .faq-arrow { color: var(--gold); font-size: 1.1rem; transition: transform 0.3s; flex-shrink: 0; }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.3s; font-size: 0.84rem; color: var(--muted); line-height: 1.7; }
+  .faq-item.open .faq-a { max-height: 300px; padding-bottom: 1.1rem; }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); }
+
+  /* response time badges */
+  .rt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 1.6rem; }
+  .rt-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
+  .rt-icon { font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .rt-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.15rem; }
+  .rt-val { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+  /* ── FAQ FULL SECTION ── */
+  .faq-full { padding: 4rem 2rem 5rem; position: relative; z-index: 1; background: var(--dark); }
+  .faq-full-inner { max-width: 760px; margin: 0 auto; }
+  .section-label { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; font-weight: 500; margin-bottom: 0.4rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+  .section-sub { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 2.4rem; }
+  .faq-cats { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+  .faq-cat { background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.78rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .faq-cat.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+  .faq-list { display: flex; flex-direction: column; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--dark); border-top: 1px solid var(--border); padding: 2.5rem 2rem; text-align: center; position: relative; z-index: 1; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem; }
+  .footer-sub { font-size: 0.78rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.4rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.78rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── LIVE CHAT ── */
+  .chat-bubble { position: fixed; bottom: 1.8rem; right: 1.5rem; z-index: 500; }
+  .chat-btn { width: 54px; height: 54px; border-radius: 50%; background: var(--gold); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 4px 20px rgba(201,168,76,0.35); transition: transform 0.2s, background 0.2s; }
+  .chat-btn:hover { transform: scale(1.08); background: var(--gold-light); }
+  .chat-notif { position: absolute; top: -2px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--red); border: 2px solid var(--black); display: flex; align-items: center; justify-content: center; font-size: 0.55rem; font-weight: 700; color: #fff; }
+
+  .chat-window {
+    position: absolute; bottom: 66px; right: 0;
+    width: 320px; background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    display: none; flex-direction: column;
+    animation: chatSlide 0.25s ease;
+  }
+  .chat-window.open { display: flex; }
+  @keyframes chatSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .chat-header { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); padding: 1rem 1.1rem; display: flex; align-items: center; gap: 0.7rem; }
+  .chat-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .chat-agent-name { font-size: 0.88rem; font-weight: 600; color: var(--black); }
+  .chat-status-row { display: flex; align-items: center; gap: 0.35rem; }
+  .online-dot { width: 6px; height: 6px; border-radius: 50%; background: #1a1a1a; }
+  .chat-online { font-size: 0.7rem; color: rgba(0,0,0,0.6); }
+  .chat-close-btn { margin-left: auto; background: none; border: none; color: rgba(0,0,0,0.5); font-size: 1rem; cursor: pointer; }
+
+  .chat-messages { flex: 1; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; max-height: 240px; overflow-y: auto; }
+  .chat-msg { max-width: 80%; }
+  .chat-msg.agent { align-self: flex-start; }
+  .chat-msg.user { align-self: flex-end; }
+  .chat-bubble-msg { padding: 0.6rem 0.85rem; border-radius: 12px; font-size: 0.82rem; line-height: 1.5; }
+  .chat-msg.agent .chat-bubble-msg { background: var(--dark3); color: var(--text); border-radius: 12px 12px 12px 3px; }
+  .chat-msg.user .chat-bubble-msg { background: var(--gold); color: var(--black); border-radius: 12px 12px 3px 12px; font-weight: 500; }
+  .chat-time { font-size: 0.65rem; color: var(--muted); margin-top: 0.2rem; }
+  .chat-msg.user .chat-time { text-align: right; }
+
+  .chat-quick { padding: 0.5rem 0.8rem; display: flex; gap: 0.4rem; flex-wrap: wrap; border-top: 1px solid var(--border); }
+  .quick-reply { background: var(--dark3); border: 1px solid var(--border); color: var(--muted); padding: 0.3rem 0.7rem; border-radius: 20px; font-size: 0.72rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .quick-reply:hover { border-color: var(--gold); color: var(--gold); }
+
+  .chat-input-row { padding: 0.8rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; align-items: center; }
+  .chat-input { flex: 1; background: var(--dark3); border: 1px solid var(--border2); border-radius: 20px; padding: 0.55rem 1rem; font-size: 0.82rem; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.2s; }
+  .chat-input:focus { border-color: rgba(201,168,76,0.4); }
+  .chat-input::placeholder { color: #555; }
+  .chat-send { background: var(--gold); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; transition: background 0.2s; }
+  .chat-send:hover { background: var(--gold-light); }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--dark2); border: 1px solid var(--border); padding: 0.7rem 1.4rem; border-radius: 8px; font-size: 0.82rem; color: var(--text); opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 999; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(74,222,128,0.3); color: var(--green); }
+  .toast.error { border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .nav-links, .nav-actions { display: none; }
+    .mobile-menu-btn { display: block; }
+    .main-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .form-row-2 { grid-template-columns: 1fr; }
+    .chat-window { width: 290px; }
+  }
+  @media (max-width: 500px) {
+    nav, .hero, .info-strip, .main-section, .faq-full, footer { padding-left: 1.2rem; padding-right: 1.2rem; }
+  }
+
+  /* fade in */
+  .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/aurumx.html" class="nav-logo">AURUMX</a>
+  <ul class="nav-links">
+    <li><a href="/aurumx.html">Home</a></li>
+    <li><a href="/aurumx.html#opportunities">About</a></li>
+    <li><a href="/aurumx.html#plans">Pricing</a></li>
+    <li><a href="/aurumx.html#learning">Learning</a></li>
+    <li><a href="/aurumx-contact.html" class="active">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/aurumx-dashboard.html" class="btn-gold">Dashboard</a>
+  </div>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobileNav').classList.toggle('open')">☰</button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="/aurumx.html">Home</a>
+  <a href="/aurumx.html#plans">Pricing</a>
+  <a href="/aurumx-contact.html">Contact</a>
+  <a href="/aurumx-dashboard.html" class="btn-gold" style="width:fit-content">Dashboard</a>
+</div>
+
+<!-- HERO -->
+<div class="hero fade-up">
+  <div class="hero-badge">We're here to help</div>
+  <h1>Get In <span>Touch</span></h1>
+  <p>Have a question about your investment, a withdrawal, or anything else? Our team is ready to help you 24/7.</p>
+</div>
+
+<!-- INFO CARDS -->
+<div class="info-strip">
+  <div class="info-grid">
+    <div class="info-card fade-up">
+      <div class="info-icon">✉️</div>
+      <div class="info-label">Email Us</div>
+      <div class="info-value">support@aurumx.com</div>
+      <div class="info-sub">Reply within 2–4 hours</div>
+    </div>
+    <div class="info-card fade-up">
+      <div class="info-icon">💬</div>
+      <div class="info-label">Live Chat</div>
+      <div class="info-value">Available 24/7</div>
+      <div class="info-sub">Avg. response under 2 min</div>
+    </div>
+    <div class="info-card fade-up">
+      <div class="info-icon">📞</div>
+      <div class="info-label">Phone / WhatsApp</div>
+      <div class="info-value">+1 (800) 000-AURUMX</div>
+      <div class="info-sub">Mon–Fri, 9am–6pm EST</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-section">
+  <div class="main-grid">
+
+    <!-- CONTACT FORM -->
+    <div class="form-card fade-up">
+      <div class="form-header">
+        <div class="form-title">Send Us a Message</div>
+        <div class="form-sub">Fill out the form and we'll get back to you shortly</div>
+      </div>
+
+      <!-- Form -->
+      <div class="form-body" id="form-body">
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">First Name <span>*</span></label>
+            <input class="form-input" type="text" id="fname" placeholder="John" />
+          </div>
+          <div>
+            <label class="form-label">Last Name <span>*</span></label>
+            <input class="form-input" type="text" id="lname" placeholder="Doe" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Email Address <span>*</span></label>
+          <input class="form-input" type="email" id="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" type="tel" id="phone" placeholder="+1 234 567 8900" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Department <span>*</span></label>
+          <div class="dept-wrap">
+            <select class="form-select" id="department" onchange="updateDeptTag()">
+              <option value="">Select a department…</option>
+              <option value="support">Support</option>
+              <option value="investments">Investments</option>
+              <option value="withdrawals">Withdrawals</option>
+              <option value="general">General Inquiry</option>
+            </select>
+            <span class="dept-tag" id="dept-tag" style="display:none"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Subject <span>*</span></label>
+          <input class="form-input" type="text" id="subject" placeholder="e.g. Withdrawal not processed" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Message <span>*</span></label>
+          <textarea class="form-textarea" id="message" placeholder="Describe your issue or question in detail…" oninput="updateCharCount()"></textarea>
+          <div class="char-count"><span id="char-count">0</span> / 1000</div>
+        </div>
+        <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+          <span class="btn-text">Send Message</span>
+          <span class="spinner"></span>
+        </button>
+      </div>
+
+      <!-- Success State -->
+      <div class="success-state" id="success-state">
+        <div class="success-icon-wrap">✓</div>
+        <div class="success-title">Message Sent!</div>
+        <p class="success-sub">Thank you for reaching out. Our team will review your message and respond to <strong id="success-email"></strong> within 2–4 hours.</p>
+        <button onclick="resetForm()" style="background:var(--gold);color:var(--black);border:none;padding:0.7rem 2rem;border-radius:7px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:inherit">Send Another Message</button>
+      </div>
+    </div>
+
+    <!-- FAQ SIDE -->
+    <div class="faq-side fade-up">
+      <div class="faq-side-header">
+        <div class="faq-section-label">Quick Answers</div>
+        <div class="faq-side-title">Common Questions</div>
+        <div class="faq-side-sub">Find quick answers before reaching out to our support team.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How long does a withdrawal take?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">Withdrawals are typically processed within 1–3 business days depending on your chosen payment method. Crypto withdrawals are usually faster, while bank transfers may take up to 3 days.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">My deposit isn't showing. What do I do?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">Deposits are reviewed and approved manually by our admin team. If your deposit isn't showing after 24 hours, please contact support with your transaction ID and payment proof.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I upgrade my investment plan?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">You can upgrade your plan anytime from your dashboard. Simply visit the Plans section, choose a new plan, and make a deposit. Your existing plan continues running until maturity.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">When will my profits be credited?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">Profits are credited manually by our admin team based on your plan's schedule. You will receive a notification when profits are added to your account balance.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is my investment capital safe?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">We take security very seriously. All funds are held in segregated accounts with bank-level encryption. Our platform complies with all relevant financial regulations to protect your capital.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I refer a friend?<span class="faq-arrow">+</span></button>
+        <div class="faq-a">Log into your dashboard and navigate to the Referral section. Copy your unique referral link and share it. You earn a 5% bonus on every investment your referral makes.</div>
+      </div>
+
+      <!-- Response Times -->
+      <div class="rt-grid">
+        <div class="rt-card">
+          <div class="rt-icon">⚡</div>
+          <div class="rt-label">Live Chat</div>
+          <div class="rt-val">Under 2 min</div>
+        </div>
+        <div class="rt-card">
+          <div class="rt-icon">✉️</div>
+          <div class="rt-label">Email</div>
+          <div class="rt-val">2–4 hours</div>
+        </div>
+        <div class="rt-card">
+          <div class="rt-icon">📞</div>
+          <div class="rt-label">Phone</div>
+          <div class="rt-val">Mon–Fri 9–6</div>
+        </div>
+        <div class="rt-card">
+          <div class="rt-icon">🎫</div>
+          <div class="rt-label">Tickets</div>
+          <div class="rt-val">Within 24h</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULL FAQ SECTION -->
+<div class="faq-full">
+  <div class="faq-full-inner">
+    <div class="fade-up">
+      <div class="section-label">FAQ</div>
+      <div class="section-title">Everything You Need to Know</div>
+      <div class="section-sub">Browse all our frequently asked questions by category.</div>
+    </div>
+    <div class="faq-cats">
+      <button class="faq-cat active" onclick="filterFaq('all', this)">All</button>
+      <button class="faq-cat" onclick="filterFaq('account', this)">Account</button>
+      <button class="faq-cat" onclick="filterFaq('deposits', this)">Deposits</button>
+      <button class="faq-cat" onclick="filterFaq('withdrawals', this)">Withdrawals</button>
+      <button class="faq-cat" onclick="filterFaq('plans', this)">Plans</button>
+      <button class="faq-cat" onclick="filterFaq('security', this)">Security</button>
+    </div>
+    <div class="faq-list" id="full-faq-list"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AURUMX</div>
+  <div class="footer-sub">© 2026 AURUMX. All rights reserved. Investment involves risk.</div>
+  <div class="footer-links">
+    <a href="/aurumx-privacy.html">Privacy Policy</a>
+    <a href="/aurumx-terms.html">Terms of Service</a>
+    <a href="/aurumx-dashboard.html">Dashboard</a>
+
+  </div>
+</footer>
+
+<!-- LIVE CHAT BUBBLE -->
+<div class="chat-bubble">
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="chat-avatar">👤</div>
+      <div>
+        <div class="chat-agent-name">AURUMX Support</div>
+        <div class="chat-status-row">
+          <div class="online-dot"></div>
+          <span class="chat-online">Online now</span>
+        </div>
+      </div>
+      <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg agent">
+        <div class="chat-bubble-msg">👋 Hi there! Welcome to AURUMX Support. How can I help you today?</div>
+        <div class="chat-time">Just now</div>
+      </div>
+    </div>
+    <div class="chat-quick" id="quickReplies">
+      <button class="quick-reply" onclick="quickSend('Withdrawal help')">Withdrawal help</button>
+      <button class="quick-reply" onclick="quickSend('Deposit issue')">Deposit issue</button>
+      <button class="quick-reply" onclick="quickSend('Investment plans')">Investment plans</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Type a message…" onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <button class="chat-btn" onclick="toggleChat()" id="chatBtn">
+    💬
+    <span class="chat-notif" id="chatNotif">1</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  const faqs = [
+    { cat: 'deposits', q: 'What payment methods are accepted?', a: 'We accept Bank Transfer, Bitcoin (BTC), USDT (TRC20), and Ethereum (ETH). More methods may be added over time.' },
+    { cat: 'deposits', q: 'How long does a deposit take to appear?', a: 'Deposits are reviewed by our admin team. Once payment proof is verified, your balance is updated — usually within a few hours.' },
+    { cat: 'deposits', q: 'Is there a minimum deposit amount?', a: 'The minimum deposit is $500 for our Starter plan. Higher plans have higher minimums as listed on the Pricing page.' },
+    { cat: 'withdrawals', q: 'How do I request a withdrawal?', a: 'Log into your dashboard, tap Withdraw, enter the amount and choose your preferred method. Our team will process it within 1–3 business days.' },
+    { cat: 'withdrawals', q: 'Are there withdrawal fees?', a: 'We charge no withdrawal fees on our end. However, blockchain network fees may apply for crypto withdrawals — these are paid by the network.' },
+    { cat: 'withdrawals', q: 'Why was my withdrawal rejected?', a: 'Withdrawals can be rejected if the requested amount exceeds your available balance, your account is under review, or your wallet address was invalid. Contact support for details.' },
+    { cat: 'plans', q: 'Can I run multiple plans at the same time?', a: 'Yes! You can activate multiple investment plans simultaneously. Each plan runs independently with its own maturity date and profit schedule.' },
+    { cat: 'plans', q: 'What happens when a plan matures?', a: 'When your plan matures, the principal and profit are credited to your dashboard balance. You can then withdraw or reinvest into a new plan.' },
+    { cat: 'plans', q: 'Can I cancel a plan early?', a: 'Early cancellation is not supported by default as capital is deployed in active trades. Contact our support team to discuss your options.' },
+    { cat: 'security', q: 'I notice suspicious activity on my account. What should I do?', a: 'Change your password immediately, enable 2FA, and contact our support team at support@aurumx.com. We will review your account and take appropriate action.' },
+  ];
+
+  let activeCat = 'all';
+
+  function renderFaq(cat) {
+    const list = document.getElementById('full-faq-list');
+    const items = cat === 'all' ? faqs : faqs.filter(f => f.cat === cat);
+    list.innerHTML = items.map((f, i) => `
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">${f.q}<span class="faq-arrow">+</span></button>
+        <div class="faq-a">${f.a}</div>
+      </div>`).join('');
+    // trigger fade
+    setTimeout(() => list.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible')), 50);
+  }
+
+  function filterFaq(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll('.faq-cat').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFaq(cat);
+  }
+
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    // close all in same container
+    btn.closest('.faq-item').parentElement.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ── DEPT TAG ──
+  function updateDeptTag() {
+    const val = document.getElementById('department').value;
+    const tag = document.getElementById('dept-tag');
+    const labels = { support: ['Support', 'dept-support'], investments: ['Investments', 'dept-investments'], withdrawals: ['Withdrawals', 'dept-withdrawals'], general: ['General', 'dept-general'] };
+    if (val && labels[val]) {
+      tag.textContent = labels[val][0];
+      tag.className = 'dept-tag ' + labels[val][1];
+      tag.style.display = 'inline-block';
+    } else { tag.style.display = 'none'; }
+  }
+
+  // ── CHAR COUNT ──
+  function updateCharCount() {
+    const val = document.getElementById('message').value;
+    document.getElementById('char-count').textContent = Math.min(val.length, 1000);
+    if (val.length > 1000) document.getElementById('message').value = val.slice(0, 1000);
+  }
+
+  // ── FORM SUBMIT ──
+  // ── SUPABASE ──
+  const SUPABASE_URL = 'https://nundhekeeteivwayjclk.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_oMz7CuS5P1fcWzqUrtoawQ_FT5aOm0u';
+  
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    const lname = document.getElementById('lname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const dept  = document.getElementById('department').value;
+    const subj  = document.getElementById('subject').value.trim();
+    const msg   = document.getElementById('message').value.trim();
+
+    if (!fname || !lname) { showToast('Please enter your full name.', 'error'); return; }
+    if (!email.includes('@')) { showToast('Please enter a valid email address.', 'error'); return; }
+    if (!dept) { showToast('Please select a department.', 'error'); return; }
+    if (!subj) { showToast('Please enter a subject.', 'error'); return; }
+    if (msg.length < 10) { showToast('Please enter a more detailed message.', 'error'); return; }
+
+    const btn = document.getElementById('submit-btn');
+    btn.classList.add('loading'); btn.disabled = true;
+
+    // Save to Supabase
+    const { error } = await sb.from('contact_messages').insert({
+      name: fname + ' ' + lname, email, phone,
+      department: dept, subject: subj, message: msg, status: 'unread'
+    });
+
+    btn.classList.remove('loading'); btn.disabled = false;
+
+    if (error) { showToast('Something went wrong. Please try again.', 'error'); return; }
+
+    document.getElementById('success-email').textContent = email;
+    document.getElementById('form-body').style.display = 'none';
+    document.getElementById('success-state').classList.add('show');
+  }
+
+  function resetForm() {
+    document.getElementById('form-body').style.display = 'block';
+    document.getElementById('success-state').classList.remove('show');
+    document.getElementById('fname').value = '';
+    document.getElementById('lname').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('phone').value = '';
+    document.getElementById('department').value = '';
+    document.getElementById('subject').value = '';
+    document.getElementById('message').value = '';
+    document.getElementById('char-count').textContent = '0';
+    document.getElementById('dept-tag').style.display = 'none';
+  }
+
+  // ── CHAT ──
+  let chatOpen = false;
+  const agentReplies = [
+    "Thanks for reaching out! Let me check that for you. 🔍",
+    "I understand your concern. Our team will look into this right away.",
+
+    "Great news — I can see your account. Let me escalate this to the right team.",
+    "Your issue has been noted and will be resolved within 24 hours. Is there anything else?",
+    "No worries at all! We're here 24/7 to help. 😊"
+  ];
+  let replyIndex = 0;
+
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    document.getElementById('chatWindow').classList.toggle('open', chatOpen);
+    document.getElementById('chatBtn').innerHTML = chatOpen ? '✕' : '💬';
+    if (chatOpen) {
+      document.getElementById('chatNotif').style.display = 'none';
+      document.getElementById('chatInput').focus();
+    } else {
+      document.getElementById('chatBtn').innerHTML = '💬';
+    }
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    addChatMsg(msg, 'user');
+    input.value = '';
+    document.getElementById('quickReplies').style.display = 'none';
+    setTimeout(() => {
+      addChatMsg(agentReplies[replyIndex % agentReplies.length], 'agent');
+      replyIndex++;
+    }, 900);
+  }
+
+  function quickSend(msg) {
+    document.getElementById('chatInput').value = msg;
+    sendChat();
+  }
+
+  function addChatMsg(text, type) {
+    const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const el = document.createElement('div');
+    el.className = 'chat-msg ' + type;
+    el.innerHTML = `<div class="chat-bubble-msg">${text}</div><div class="chat-time">${now}</div>`;
+    const msgs = document.getElementById('chatMessages');
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show ' + type;
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ── FADE UP OBSERVER ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── INIT ──
+  renderFaq('all');
+</script>
+</body>
+</html>

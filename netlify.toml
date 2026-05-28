@@ -1,0 +1,30 @@
+[[redirects]]
+  from = "/"
+  to = "/aurumx.html"
+  status = 200
+
+[[redirects]]
+  from = "/home"
+  to = "/aurumx.html"
+  status = 301
+
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/aurumx-dashboard.html"
+  status = 301
+
+[[redirects]]
+  from = "/admin"
+  to = "/aurumx-admin.html"
+  status = 301
+
+[[redirects]]
+  from = "/plans"
+  to = "/aurumx-plans.html"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/aurumx-contact.html"
+  status = 301

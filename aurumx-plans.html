@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AURUMX — Investment Plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E4C97E; --gold-dark: #9A7A2E;
+    --black: #0A0A0A; --dark: #111111; --dark2: #181818; --dark3: #222222; --dark4: #2a2a2a;
+    --border: rgba(201,168,76,0.15); --border2: rgba(255,255,255,0.06);
+    --text: #E8E8E0; --muted: #888880; --white: #F5F3EE;
+    --green: #4ade80; --red: #f87171; --yellow: #fbbf24;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  .bg-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(ellipse 70% 50% at 50% 20%, rgba(201,168,76,0.06) 0%, transparent 70%); }
+
+  /* ── NAV ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 68px; background: rgba(10,10,10,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--gold); text-decoration: none; letter-spacing: 0.08em; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.86rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-actions { display: flex; gap: 0.7rem; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.45rem 1.1rem; border-radius: 4px; font-size: 0.83rem; cursor: pointer; font-family: inherit; transition: border-color 0.2s; text-decoration: none; }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold { background: var(--gold); color: var(--black); border: none; padding: 0.45rem 1.3rem; border-radius: 4px; font-size: 0.83rem; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .mobile-menu-btn { display: none; background: none; border: 1px solid var(--border); color: var(--text); padding: 0.35rem 0.6rem; border-radius: 4px; font-size: 1rem; cursor: pointer; }
+  .mobile-nav { display: none; position: fixed; top: 68px; left: 0; right: 0; z-index: 99; background: rgba(10,10,10,0.97); border-bottom: 1px solid var(--border); padding: 1.2rem 1.5rem; flex-direction: column; gap: 1rem; }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { color: var(--text); text-decoration: none; font-size: 0.95rem; }
+
+  /* ── HERO ── */
+  .hero { padding: 120px 2rem 3rem; text-align: center; position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: rgba(201,168,76,0.1); border: 1px solid var(--border); color: var(--gold); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; padding: 0.35rem 1rem; border-radius: 20px; margin-bottom: 1.2rem; }
+  .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; color: var(--white); margin-bottom: 0.8rem; line-height: 1.1; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto 2rem; line-height: 1.7; }
+
+  /* ── BALANCE BAR ── */
+  .balance-bar { max-width: 900px; margin: 0 auto 2.5rem; padding: 0 2rem; position: relative; z-index: 1; }
+  .balance-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; position: relative; overflow: hidden; }
+  .balance-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .balance-left { display: flex; align-items: center; gap: 1rem; }
+  .balance-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(201,168,76,0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .balance-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .balance-value { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); }
+  .balance-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+  .balance-right { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+  .btn-deposit-sm { background: var(--gold); color: var(--black); border: none; padding: 0.55rem 1.3rem; border-radius: 6px; font-size: 0.83rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.2s; text-decoration: none; display: inline-block; }
+  .btn-deposit-sm:hover { background: var(--gold-light); }
+  .btn-dash-sm { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.55rem 1.1rem; border-radius: 6px; font-size: 0.83rem; cursor: pointer; font-family: inherit; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-dash-sm:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── TOGGLE ── */
+  .toggle-wrap { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 2.5rem; position: relative; z-index: 1; padding: 0 2rem; }
+  .toggle-btn { background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.5rem 1.4rem; border-radius: 20px; font-size: 0.83rem; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .toggle-btn.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+
+  /* ── PLANS GRID ── */
+  .plans-section { padding: 0 2rem 2rem; position: relative; z-index: 1; }
+  .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; max-width: 1200px; margin: 0 auto; }
+
+  /* ── PLAN CARD ── */
+  .plan-card {
+    background: var(--dark2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.8rem 1.6rem;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: pointer;
+  }
+  .plan-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); }
+  .plan-card.popular { border-color: var(--gold); background: linear-gradient(160deg, rgba(201,168,76,0.06) 0%, var(--dark2) 60%); }
+  .plan-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,0.2); transform: translateY(-4px); }
+  .plan-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent); }
+  .plan-card.popular::before, .plan-card.selected::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  .popular-badge { position: absolute; top: -1px; right: 1.2rem; background: var(--gold); color: var(--black); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; padding: 0.25rem 0.8rem; border-radius: 0 0 8px 8px; }
+  .recommended-badge { position: absolute; top: -1px; left: 1.2rem; background: rgba(74,222,128,0.2); color: var(--green); border: 1px solid rgba(74,222,128,0.3); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; padding: 0.2rem 0.7rem; border-radius: 0 0 8px 8px; }
+
+  .plan-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+  .plan-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; color: var(--white); margin-bottom: 0.3rem; }
+  .plan-tagline { font-size: 0.75rem; color: var(--muted); margin-bottom: 1.2rem; }
+
+  .plan-roi { margin-bottom: 1.2rem; }
+  .plan-roi-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 0.2rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .plan-roi-val { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; color: var(--gold); line-height: 1; }
+  .plan-roi-period { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+
+  .plan-divider { height: 1px; background: var(--border); margin-bottom: 1.2rem; }
+
+  .plan-meta { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.4rem; }
+  .plan-meta-row { display: flex; justify-content: space-between; align-items: center; }
+  .plan-meta-label { font-size: 0.75rem; color: var(--muted); }
+  .plan-meta-val { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
+  .plan-features { list-style: none; margin-bottom: 1.6rem; flex: 1; }
+  .plan-features li { font-size: 0.8rem; color: var(--muted); padding: 0.3rem 0; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .plan-features li:last-child { border-bottom: none; }
+  .plan-features li::before { content: '✓'; color: var(--gold); font-size: 0.72rem; flex-shrink: 0; }
+
+  .plan-select-btn { display: block; width: 100%; text-align: center; padding: 0.8rem; border-radius: 7px; font-size: 0.88rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; border: 1px solid var(--border); background: transparent; color: var(--text); }
+  .plan-card.popular .plan-select-btn, .plan-card.selected .plan-select-btn { background: var(--gold); border-color: var(--gold); color: var(--black); }
+  .plan-select-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .plan-card.popular .plan-select-btn:hover, .plan-card.selected .plan-select-btn:hover { background: var(--gold-light); }
+
+  /* risk pill */
+  .risk-pill { font-size: 0.68rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 20px; }
+  .risk-low { background: rgba(74,222,128,0.1); color: var(--green); }
+  .risk-med { background: rgba(251,191,36,0.1); color: var(--yellow); }
+  .risk-high { background: rgba(248,113,113,0.1); color: var(--red); }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-section { padding: 0 2rem 4rem; position: relative; z-index: 1; display: none; }
+  .compare-section.show { display: block; }
+  .compare-inner { max-width: 900px; margin: 0 auto; }
+  .compare-table { width: 100%; border-collapse: collapse; background: var(--dark2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .compare-table th { background: var(--dark3); padding: 0.9rem 1rem; font-size: 0.78rem; font-weight: 600; color: var(--gold); text-align: center; border-bottom: 1px solid var(--border); }
+  .compare-table th:first-child { text-align: left; color: var(--muted); }
+  .compare-table td { padding: 0.8rem 1rem; font-size: 0.82rem; color: var(--text); text-align: center; border-bottom: 1px solid var(--border2); }
+  .compare-table td:first-child { text-align: left; color: var(--muted); font-size: 0.78rem; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: rgba(201,168,76,0.03); }
+  .check { color: var(--green); font-size: 0.9rem; }
+  .cross { color: var(--muted); font-size: 0.9rem; opacity: 0.4; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { padding: 3rem 2rem 4rem; background: var(--dark); position: relative; z-index: 1; }
+  .how-inner { max-width: 900px; margin: 0 auto; }
+  .section-label { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; font-weight: 500; margin-bottom: 0.4rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+  .section-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 2rem; }
+  .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .step-card { background: var(--dark2); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.2rem; text-align: center; position: relative; }
+  .step-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; color: rgba(201,168,76,0.1); position: absolute; top: 0.5rem; right: 0.8rem; line-height: 1; }
+  .step-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(201,168,76,0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin: 0 auto 0.8rem; }
+  .step-title { font-size: 0.88rem; font-weight: 600; color: var(--white); margin-bottom: 0.4rem; }
+  .step-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── ORDER MODAL ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; padding: 0; }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet { background: var(--dark2); border: 1px solid var(--border); border-radius: 18px 18px 0 0; width: 100%; max-width: 560px; position: relative; max-height: 92vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--dark4); margin: 0.8rem auto 0; }
+  .sheet-header { padding: 1.2rem 1.6rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .sheet-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--white); }
+  .sheet-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+  .sheet-close { background: none; border: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; flex-shrink: 0; margin-top: 0.2rem; }
+  .sheet-body { padding: 1.4rem 1.6rem 2rem; }
+
+  /* Steps indicator */
+  .order-steps { display: flex; align-items: center; gap: 0; margin-bottom: 1.8rem; }
+  .order-step { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex: 1; }
+  .order-step-circle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); color: var(--muted); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: all 0.3s; background: var(--dark3); }
+  .order-step.active .order-step-circle { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.1); }
+  .order-step.done .order-step-circle { border-color: var(--green); color: var(--black); background: var(--green); }
+  .order-step-label { font-size: 0.65rem; color: var(--muted); text-align: center; }
+  .order-step.active .order-step-label { color: var(--gold); }
+  .order-step-line { flex: 1; height: 1px; background: var(--border); margin-bottom: 1.2rem; align-self: flex-start; margin-top: 14px; }
+
+  /* Step panels */
+  .order-panel { display: none; }
+  .order-panel.active { display: block; }
+
+  /* Plan summary in modal */
+  .selected-plan-summary { background: var(--dark3); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.2rem; margin-bottom: 1.4rem; display: flex; align-items: center; gap: 1rem; }
+  .sps-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .sps-name { font-size: 0.95rem; font-weight: 600; color: var(--white); }
+  .sps-roi { font-size: 0.78rem; color: var(--gold); margin-top: 0.15rem; }
+  .sps-change { margin-left: auto; font-size: 0.75rem; color: var(--gold); cursor: pointer; text-decoration: underline; flex-shrink: 0; }
+
+  /* Amount input */
+  .amount-wrap { background: var(--dark3); border: 1px solid var(--border2); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .amount-sym { font-size: 1.4rem; color: var(--gold); font-weight: 700; }
+  .amount-inp { flex: 1; background: none; border: none; outline: none; font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--white); }
+  .amount-inp::placeholder { color: var(--dark4); }
+  .range-note { font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem; }
+  .range-note span { color: var(--gold); }
+  .quick-amts { display: flex; gap: 0.5rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+  .quick-amt { background: var(--dark3); border: 1px solid var(--border2); color: var(--muted); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.78rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .quick-amt:hover, .quick-amt.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.08); }
+
+  /* Profit preview */
+  .profit-preview { background: rgba(201,168,76,0.05); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.2rem; margin-bottom: 1.4rem; }
+  .pp-title { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .pp-row { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0; }
+  .pp-label { font-size: 0.8rem; color: var(--muted); }
+  .pp-val { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .pp-val.gold { color: var(--gold); }
+  .pp-val.green { color: var(--green); font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; }
+  .pp-divider { height: 1px; background: var(--border); margin: 0.5rem 0; }
+
+  /* confirm summary */
+  .confirm-summary { background: var(--dark3); border-radius: 10px; overflow: hidden; margin-bottom: 1.4rem; }
+  .cs-row { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border2); }
+  .cs-row:last-child { border-bottom: none; }
+  .cs-label { font-size: 0.78rem; color: var(--muted); }
+  .cs-val { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .cs-val.gold { color: var(--gold); }
+  .cs-val.green { color: var(--green); }
+
+  /* payment method */
+  .method-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.7rem; letter-spacing: 0.04em; }
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.4rem; }
+  .method-item { background: var(--dark3); border: 1px solid var(--border2); border-radius: 8px; padding: 0.8rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.6rem; transition: all 0.2s; }
+  .method-item:hover, .method-item.active { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .method-icon { font-size: 1.1rem; }
+  .method-name { font-size: 0.82rem; font-weight: 500; color: var(--text); }
+
+  /* success */
+  .order-success { text-align: center; padding: 1.5rem 0 0.5rem; }
+  .success-circle { width: 68px; height: 68px; border-radius: 50%; background: rgba(74,222,128,0.1); border: 2px solid rgba(74,222,128,0.3); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem; }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); margin-bottom: 0.5rem; }
+  .success-sub { font-size: 0.84rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.8rem; }
+  .success-ref { background: var(--dark3); border-radius: 8px; padding: 0.7rem 1rem; font-size: 0.78rem; color: var(--muted); margin-bottom: 1.6rem; }
+  .success-ref span { color: var(--gold); font-weight: 600; }
+
+  /* buttons */
+  .btn-primary { width: 100%; background: var(--gold); color: var(--black); border: none; padding: 0.9rem; border-radius: 8px; font-size: 0.92rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-secondary { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.8rem; border-radius: 8px; font-size: 0.88rem; font-family: inherit; cursor: pointer; transition: all 0.2s; margin-top: 0.7rem; }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.25); border-top-color: var(--black); border-radius: 50%; animation: spin 0.6s linear infinite; display: none; }
+  .btn-primary.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--dark2); border: 1px solid var(--border); padding: 0.7rem 1.4rem; border-radius: 8px; font-size: 0.82rem; color: var(--text); opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 999; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: rgba(74,222,128,0.3); color: var(--green); }
+  .toast.error { border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .nav-links, .nav-actions { display: none; }
+    .mobile-menu-btn { display: block; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .compare-table { font-size: 0.74rem; }
+    .compare-table th, .compare-table td { padding: 0.6rem 0.6rem; }
+  }
+  @media (max-width: 500px) {
+    nav, .hero, .balance-bar, .plans-section, .compare-section, .how-section { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .sheet-body { padding: 1.2rem; }
+  }
+
+  .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/aurumx.html" class="nav-logo">AURUMX</a>
+  <ul class="nav-links">
+    <li><a href="/aurumx.html">Home</a></li>
+    <li><a href="/aurumx.html#opportunities">About</a></li>
+    <li><a href="/aurumx-plans.html" class="active">Pricing</a></li>
+    <li><a href="/aurumx.html#learning">Learning</a></li>
+    <li><a href="/aurumx-contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/aurumx-dashboard.html" class="btn-gold">Dashboard</a>
+  </div>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobileNav').classList.toggle('open')">☰</button>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="/aurumx.html">Home</a>
+  <a href="/aurumx-plans.html">Pricing</a>
+  <a href="/aurumx-contact.html">Contact</a>
+  <a href="/aurumx-dashboard.html" class="btn-gold" style="width:fit-content">Dashboard</a>
+</div>
+
+<!-- HERO -->
+<div class="hero fade-up">
+  <div class="hero-badge">5 Plans Available</div>
+  <h1>Choose Your <span>Investment Plan</span></h1>
+  <p>Pick the plan that fits your goals. Every plan is managed by our expert team with full transparency.</p>
+</div>
+
+<!-- BALANCE BAR -->
+<div class="balance-bar fade-up">
+  <div class="balance-card">
+    <div class="balance-left">
+      <div class="balance-icon">💼</div>
+      <div>
+        <div class="balance-label">Start Investing</div>
+        <div class="balance-note">Deposit funds from your dashboard to activate any plan</div>
+      </div>
+    </div>
+    <div class="balance-right">
+      <a href="/aurumx-dashboard.html" class="btn-deposit-sm">+ Deposit</a>
+      <a href="/aurumx-dashboard.html" class="btn-dash-sm">Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW TOGGLE -->
+<div class="toggle-wrap fade-up">
+  <button class="toggle-btn active" onclick="switchView('cards', this)">📋 Cards</button>
+  <button class="toggle-btn" onclick="switchView('compare', this)">📊 Compare</button>
+</div>
+
+<!-- PLANS CARDS -->
+<div class="plans-section" id="cards-view">
+  <div class="plans-grid" id="plans-grid"></div>
+</div>
+
+<!-- COMPARE TABLE -->
+<div class="compare-section" id="compare-view">
+  <div class="compare-inner">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Starter</th>
+          <th>Growth</th>
+          <th>Premium</th>
+          <th>Elite</th>
+          <th>Platinum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Min. Investment</td><td>$500</td><td>$2,500</td><td>$10,000</td><td>$50,000</td><td>$200,000</td></tr>
+        <tr><td>Max. Investment</td><td>$2,499</td><td>$9,999</td><td>$49,999</td><td>$199,999</td><td>$1,000,000</td></tr>
+        <tr><td>Expected ROI</td><td style="color:var(--gold)">8–12%</td><td style="color:var(--gold)">12–18%</td><td style="color:var(--gold)">18–25%</td><td style="color:var(--gold)">25–35%</td><td style="color:var(--gold)">35–45%</td></tr>
+        <tr><td>Duration</td><td>3 months</td><td>6 months</td><td>12 months</td><td>18 months</td><td>24 months</td></tr>
+        <tr><td>Risk Level</td><td><span class="risk-pill risk-low">Low</span></td><td><span class="risk-pill risk-low">Low</span></td><td><span class="risk-pill risk-med">Medium</span></td><td><span class="risk-pill risk-med">Medium</span></td><td><span class="risk-pill risk-high">High</span></td></tr>
+        <tr><td>Monthly Reports</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+        <tr><td>Priority Support</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+        <tr><td>Dedicated Advisor</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td><td class="check">✓</td></tr>
+        <tr><td>Daily Insights</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td><td class="check">✓</td></tr>
+        <tr><td>Personal Manager</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+        <tr><td>VIP Treatment</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td class="check">✓</td></tr>
+        <tr>
+          <td></td>
+          <td><button onclick="openOrder(0)" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1rem;border-radius:5px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%">Select</button></td>
+          <td><button onclick="openOrder(1)" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1rem;border-radius:5px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%">Select</button></td>
+          <td><button onclick="openOrder(2)" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1rem;border-radius:5px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%">Select</button></td>
+          <td><button onclick="openOrder(3)" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1rem;border-radius:5px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%">Select</button></td>
+          <td><button onclick="openOrder(4)" style="background:var(--gold);color:var(--black);border:none;padding:0.5rem 1rem;border-radius:5px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;width:100%">Select</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-inner">
+    <div class="fade-up">
+      <div class="section-label">Process</div>
+      <div class="section-title">How Plan Activation Works</div>
+      <div class="section-sub">From picking a plan to earning returns — 4 simple steps.</div>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card fade-up"><div class="step-num">01</div><div class="step-icon">📋</div><div class="step-title">Choose a Plan</div><div class="step-desc">Browse all 5 plans and pick one that matches your investment goals.</div></div>
+      <div class="step-card fade-up"><div class="step-num">02</div><div class="step-icon">💵</div><div class="step-title">Enter Amount</div><div class="step-desc">Enter how much you want to invest within the plan's allowed range.</div></div>
+      <div class="step-card fade-up"><div class="step-num">03</div><div class="step-icon">✅</div><div class="step-title">Confirm & Pay</div><div class="step-desc">Review your profit projection, pick a payment method, and confirm.</div></div>
+      <div class="step-card fade-up"><div class="step-num">04</div><div class="step-icon">📈</div><div class="step-title">Earn Returns</div><div class="step-desc">Our team activates your plan. Profits are credited on schedule.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="modal-title">Activate Plan</div>
+        <div class="sheet-sub" id="modal-sub">Complete the steps below</div>
+      </div>
+      <button class="sheet-close" onclick="closeOrder()">✕</button>
+    </div>
+    <div class="sheet-body">
+
+      <!-- Step Indicator -->
+      <div class="order-steps">
+        <div class="order-step active" id="ostep-1"><div class="order-step-circle">1</div><div class="order-step-label">Amount</div></div>
+        <div class="order-step-line"></div>
+        <div class="order-step" id="ostep-2"><div class="order-step-circle">2</div><div class="order-step-label">Confirm</div></div>
+        <div class="order-step-line"></div>
+        <div class="order-step" id="ostep-3"><div class="order-step-circle">3</div><div class="order-step-label">Payment</div></div>
+        <div class="order-step-line"></div>
+        <div class="order-step" id="ostep-4"><div class="order-step-circle">4</div><div class="order-step-label">Done</div></div>
+      </div>
+
+      <!-- STEP 1: Amount -->
+      <div class="order-panel active" id="opanel-1">
+        <div class="selected-plan-summary" id="sps-box">
+          <div class="sps-icon" id="sps-icon">💼</div>
+          <div>
+            <div class="sps-name" id="sps-name">Growth Plan</div>
+            <div class="sps-roi" id="sps-roi">12–18% ROI · 6 months</div>
+          </div>
+          <span class="sps-change" onclick="closeOrder()">Change</span>
+        </div>
+        <div class="amount-wrap">
+          <span class="amount-sym">$</span>
+          <input class="amount-inp" type="number" id="invest-amount" placeholder="0.00" oninput="updatePreview()" />
+        </div>
+        <div class="range-note" id="range-note">Min: <span id="range-min">$500</span> — Max: <span id="range-max">$2,499</span></div>
+        <div class="quick-amts" id="quick-amts"></div>
+
+        <div class="profit-preview" id="profit-preview">
+          <div class="pp-title">Profit Projection</div>
+          <div class="pp-row"><span class="pp-label">Investment Amount</span><span class="pp-val" id="pp-invested">$0.00</span></div>
+          <div class="pp-row"><span class="pp-label">Expected ROI</span><span class="pp-val gold" id="pp-roi">—</span></div>
+          <div class="pp-row"><span class="pp-label">Duration</span><span class="pp-val" id="pp-duration">—</span></div>
+          <div class="pp-divider"></div>
+          <div class="pp-row"><span class="pp-label">Estimated Return</span><span class="pp-val green" id="pp-return">$0.00</span></div>
+          <div class="pp-row"><span class="pp-label">Total at Maturity</span><span class="pp-val gold" id="pp-total">$0.00</span></div>
+        </div>
+        <button class="btn-primary" onclick="goOrderStep(2)">Continue →</button>
+      </div>
+
+      <!-- STEP 2: Confirm -->
+      <div class="order-panel" id="opanel-2">
+        <div class="confirm-summary" id="confirm-summary"></div>
+        <div class="method-label">SELECT PAYMENT METHOD</div>
+        <div class="method-grid">
+          <div class="method-item active" onclick="selectMethod(this)"><span class="method-icon">🏦</span><span class="method-name">Bank Transfer</span></div>
+          <div class="method-item" onclick="selectMethod(this)"><span class="method-icon">₿</span><span class="method-name">Bitcoin (BTC)</span></div>
+          <div class="method-item" onclick="selectMethod(this)"><span class="method-icon">💎</span><span class="method-name">USDT (TRC20)</span></div>
+          <div class="method-item" onclick="selectMethod(this)"><span class="method-icon">🔷</span><span class="method-name">Ethereum</span></div>
+        </div>
+        <button class="btn-primary" onclick="goOrderStep(3)">Confirm Plan →</button>
+        <button class="btn-secondary" onclick="goOrderStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 3: Processing / Deposit -->
+      <div class="order-panel" id="opanel-3">
+        <div style="text-align:center;padding:1rem 0 0.5rem">
+          <div style="font-size:2.5rem;margin-bottom:0.8rem">⏳</div>
+          <div style="font-size:1rem;font-weight:600;color:var(--white);margin-bottom:0.5rem">Processing Your Order</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.7;margin-bottom:1.6rem">Your plan order has been received. Complete your deposit to activate it.<br>Our team will confirm once payment is verified.</div>
+        </div>
+        <div class="confirm-summary" id="payment-summary"></div>
+        <button class="btn-primary" id="pay-btn" onclick="simulatePayment()">
+          <span class="btn-text">Complete Payment Now</span>
+          <span class="spinner"></span>
+        </button>
+        <button class="btn-secondary" onclick="goOrderStep(2)">← Back</button>
+      </div>
+
+      <!-- STEP 4: Success -->
+      <div class="order-panel" id="opanel-4">
+        <div class="order-success">
+          <div class="success-circle">✓</div>
+          <div class="success-title">Plan Activated!</div>
+          <p class="success-sub">Your investment plan has been submitted. Our team will verify your payment and activate your plan within a few hours.</p>
+          <div class="success-ref">Order Reference: <span id="order-ref">—</span></div>
+          <button class="btn-primary" onclick="window.location='/aurumx-dashboard.html'" style="max-width:280px;margin:0 auto">View Dashboard</button>
+          <button class="btn-secondary" onclick="closeOrder()" style="max-width:280px;margin:0.7rem auto 0">Activate Another Plan</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+  const plans = [
+    { icon: '🌱', name: 'Starter', tagline: 'Perfect for first-time investors', roi: '8–12%', roiMin: 0.08, roiMax: 0.12, duration: '3 months', min: 500, max: 2499, risk: 'low', popular: false, features: ['Basic portfolio management', 'Monthly reports', 'Email support', 'Capital protection'] },
+    { icon: '📈', name: 'Growth', tagline: 'Our most popular plan', roi: '12–18%', roiMin: 0.12, roiMax: 0.18, duration: '6 months', min: 2500, max: 9999, risk: 'low', popular: true, features: ['Diversified portfolio', 'Bi-weekly reports', 'Priority support', 'Capital protection', 'Referral bonus boost'] },
+    { icon: '💎', name: 'Premium', tagline: 'For serious investors', roi: '18–25%', roiMin: 0.18, roiMax: 0.25, duration: '12 months', min: 10000, max: 49999, risk: 'med', popular: false, features: ['Advanced strategies', 'Weekly reports', 'Dedicated advisor', 'Capital protection', 'Real-time alerts'] },
+    { icon: '👑', name: 'Elite', tagline: 'High-yield for high-net-worth', roi: '25–35%', roiMin: 0.25, roiMax: 0.35, duration: '18 months', min: 50000, max: 199999, risk: 'med', popular: false, features: ['Exclusive opportunities', 'Daily insights', 'Personal manager', 'Capital protection', 'Tax optimization guidance'] },
+    { icon: '🏆', name: 'Platinum', tagline: 'The ultimate investment tier', roi: '35–45%', roiMin: 0.35, roiMax: 0.45, duration: '24 months', min: 200000, max: 1000000, risk: 'high', popular: false, features: ['VIP treatment', 'Real-time alerts', 'Custom strategies', 'Capital protection', 'Dedicated legal support', 'Priority withdrawals'] },
+  ];
+
+  let selectedPlanIdx = 1;
+  let userBalance = 0;
+  let currentOrderStep = 1;
+
+  // ── FORMAT ──
+  function fmt(n) { return '$' + parseFloat(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtShort(n) { if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'k'; return '$' + n; }
+
+  // ── RENDER PLANS ──
+  function renderPlans() {
+    const grid = document.getElementById('plans-grid');
+    grid.innerHTML = plans.map((p, i) => {
+      const isRecommended = userBalance >= p.min && userBalance <= p.max;
+      return `
+      <div class="plan-card ${p.popular ? 'popular' : ''} fade-up" id="plan-card-${i}" onclick="selectPlan(${i})">
+        ${p.popular ? '<div class="popular-badge">Most Popular</div>' : ''}
+        ${isRecommended ? '<div class="recommended-badge">✓ Recommended</div>' : ''}
+        <div class="plan-icon">${p.icon}</div>
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-tagline">${p.tagline}</div>
+        <div class="plan-roi">
+          <div class="plan-roi-label">Expected ROI</div>
+          <div class="plan-roi-val">${p.roi}</div>
+          <div class="plan-roi-period">${p.duration}</div>
+        </div>
+        <div class="plan-divider"></div>
+        <div class="plan-meta">
+          <div class="plan-meta-row"><span class="plan-meta-label">Min Investment</span><span class="plan-meta-val">${fmt(p.min)}</span></div>
+          <div class="plan-meta-row"><span class="plan-meta-label">Max Investment</span><span class="plan-meta-val">${fmt(p.max)}</span></div>
+          <div class="plan-meta-row"><span class="plan-meta-label">Risk Level</span><span class="risk-pill risk-${p.risk}">${p.risk.charAt(0).toUpperCase()+p.risk.slice(1)}</span></div>
+        </div>
+        <ul class="plan-features">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+        <button class="plan-select-btn" onclick="event.stopPropagation(); openOrder(${i})">
+          ${p.popular ? '🚀 ' : ''}Activate ${p.name}
+        </button>
+      </div>`
+    }).join('');
+
+    setTimeout(() => {
+      document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    }, 50);
+  }
+
+  function selectPlan(i) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('plan-card-' + i).classList.add('selected');
+    selectedPlanIdx = i;
+  }
+
+  // ── VIEW TOGGLE ──
+  function switchView(view, btn) {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('cards-view').style.display = view === 'cards' ? 'block' : 'none';
+    document.getElementById('compare-view').classList.toggle('show', view === 'compare');
+  }
+
+  // ── OPEN ORDER ──
+  function openOrder(idx) {
+    selectedPlanIdx = idx;
+    const p = plans[idx];
+    document.getElementById('modal-title').textContent = `Activate ${p.name} Plan`;
+    document.getElementById('modal-sub').textContent = `${p.roi} ROI · ${p.duration}`;
+    document.getElementById('sps-icon').textContent = p.icon;
+    document.getElementById('sps-name').textContent = p.name + ' Plan';
+    document.getElementById('sps-roi').textContent = `${p.roi} ROI · ${p.duration}`;
+    document.getElementById('range-min').textContent = fmt(p.min);
+    document.getElementById('range-max').textContent = fmt(p.max);
+
+    // Quick amounts
+    const qAmts = [p.min, Math.round((p.min + p.max) * 0.25), Math.round((p.min + p.max) * 0.5), p.max].filter((v,i,a) => a.indexOf(v) === i).slice(0, 4);
+    document.getElementById('quick-amts').innerHTML = qAmts.map(a => `<button class="quick-amt" onclick="setAmt(${a})">${fmtShort(a)}</button>`).join('');
+
+    document.getElementById('invest-amount').value = '';
+    updatePreview();
+    goOrderStep(1, true);
+    document.getElementById('orderModal').classList.add('open');
+  }
+
+  function closeOrder() {
+    document.getElementById('orderModal').classList.remove('open');
+  }
+
+  document.getElementById('orderModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('orderModal')) closeOrder();
+  });
+
+  // ── ORDER STEPS ──
+  function goOrderStep(step, init) {
+    if (!init) {
+      // validate step 1
+      if (currentOrderStep === 1 && step === 2) {
+        const amt = parseFloat(document.getElementById('invest-amount').value);
+        const p = plans[selectedPlanIdx];
+        if (!amt || isNaN(amt)) { showToast('Please enter an investment amount.', 'error'); return; }
+        if (amt < p.min) { showToast(`Minimum investment is ${fmt(p.min)}.`, 'error'); return; }
+        if (amt > p.max) { showToast(`Maximum investment is ${fmt(p.max)}.`, 'error'); return; }
+        buildConfirmSummary(amt);
+      }
+    }
+
+    currentOrderStep = step;
+    document.querySelectorAll('.order-panel').forEach((p, i) => p.classList.toggle('active', i === step - 1));
+
+    // Update step indicators
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('ostep-' + i);
+      el.classList.remove('active', 'done');
+      if (i < step) el.classList.add('done');
+      if (i === step) el.classList.add('active');
+      if (i < step) el.querySelector('.order-step-circle').textContent = '✓';
+      else el.querySelector('.order-step-circle').textContent = i;
+    }
+  }
+
+  function buildConfirmSummary(amt) {
+    const p = plans[selectedPlanIdx];
+    const profitMin = amt * p.roiMin;
+    const profitMax = amt * p.roiMax;
+    const method = document.querySelector('#opanel-2 .method-item.active .method-name')?.textContent || 'Bank Transfer';
+    const html = `
+      <div class="cs-row"><span class="cs-label">Plan</span><span class="cs-val gold">${p.icon} ${p.name}</span></div>
+      <div class="cs-row"><span class="cs-label">Investment Amount</span><span class="cs-val">${fmt(amt)}</span></div>
+      <div class="cs-row"><span class="cs-label">Expected ROI</span><span class="cs-val gold">${p.roi}</span></div>
+      <div class="cs-row"><span class="cs-label">Duration</span><span class="cs-val">${p.duration}</span></div>
+      <div class="cs-row"><span class="cs-label">Est. Profit</span><span class="cs-val green">${fmt(profitMin)} – ${fmt(profitMax)}</span></div>
+      <div class="cs-row"><span class="cs-label">Payment Method</span><span class="cs-val">${method}</span></div>`;
+    document.getElementById('confirm-summary').innerHTML = html;
+    document.getElementById('payment-summary').innerHTML = html;
+  }
+
+  // ── AMOUNT & PREVIEW ──
+  function setAmt(val) {
+    document.getElementById('invest-amount').value = val;
+    document.querySelectorAll('.quick-amt').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const amt = parseFloat(document.getElementById('invest-amount').value) || 0;
+    const p = plans[selectedPlanIdx];
+    const profitMin = amt * p.roiMin;
+    const profitMax = amt * p.roiMax;
+    const avgProfit = (profitMin + profitMax) / 2;
+    document.getElementById('pp-invested').textContent = fmt(amt);
+    document.getElementById('pp-roi').textContent = p.roi;
+    document.getElementById('pp-duration').textContent = p.duration;
+    document.getElementById('pp-return').textContent = amt > 0 ? `${fmt(profitMin)} – ${fmt(profitMax)}` : '$0.00';
+    document.getElementById('pp-total').textContent = amt > 0 ? `~${fmt(amt + avgProfit)}` : '$0.00';
+  }
+
+  // ── METHOD SELECT ──
+  function selectMethod(el) {
+    el.closest('.method-grid').querySelectorAll('.method-item').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── SIMULATE PAYMENT ──
+  async function simulatePayment() {
+    const btn = document.getElementById('pay-btn');
+    btn.classList.add('loading'); btn.disabled = true;
+    document.querySelector('#pay-btn .btn-text').textContent = 'Processing…';
+
+    const p = plans[selectedPlanIdx];
+    const amt = parseFloat(document.getElementById('invest-amount').value);
+    const method = document.querySelector('#opanel-2 .method-item.active .method-name')?.textContent || 'Bank Transfer';
+    const maturity = new Date();
+    maturity.setMonth(maturity.getMonth() + parseInt(p.duration));
+
+    setTimeout(() => {
+      btn.classList.remove('loading'); btn.disabled = false;
+      document.querySelector('#pay-btn .btn-text').textContent = 'Complete Payment Now';
+      const ref = 'AX-' + Date.now().toString().slice(-8).toUpperCase();
+      document.getElementById('order-ref').textContent = ref;
+      goOrderStep(4);
+      showToast('✓ Plan order submitted successfully!', 'success');
+    }, 1800);
+  }
+
+  // ── INIT ──
+  renderPlans();
+
+  // ── TOAST ──
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show ' + type;
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ── FADE OBSERVER ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── INIT ──
+  renderPlans();
+</script>
+</body>
+</html>

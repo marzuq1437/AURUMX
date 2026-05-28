@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/aurumx.html" },
+    { "source": "/home", "destination": "/aurumx.html" },
+    { "source": "/dashboard", "destination": "/aurumx-dashboard.html" },
+    { "source": "/admin", "destination": "/aurumx-admin.html" },
+    { "source": "/contact", "destination": "/aurumx-contact.html" },
+    { "source": "/plans", "destination": "/aurumx-plans.html" },
+    { "source": "/privacy", "destination": "/aurumx-privacy.html" },
+    { "source": "/terms", "destination": "/aurumx-terms.html" }
+  ]
+}
